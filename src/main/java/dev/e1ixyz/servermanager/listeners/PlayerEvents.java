@@ -389,11 +389,7 @@ public final class PlayerEvents {
 
   @Subscribe
   public void onChooseInitialServer(PlayerChooseInitialServerEvent event) {
-    String forcedTarget = resolveManagedForcedHostTarget(event.getPlayer());
-    String preferredTarget = forcedTarget != null ? forcedTarget : resolveJoinPreferenceTarget(event.getPlayer());
-    if (preferredTarget == null) {
-      preferredTarget = resolveRecentReconnectTarget(event.getPlayer().getUniqueId());
-    }
+    String preferredTarget = resolveInitialTarget(event.getPlayer());
     if (preferredTarget == null) return;
 
     String finalTarget = preferredTarget;
@@ -409,13 +405,7 @@ public final class PlayerEvents {
     String target = (effective != null) ? effective.getServerInfo().getName() : null;
     Player player = event.getPlayer();
     if (event.getPreviousServer() == null) {
-      String preferredTarget = resolveManagedForcedHostTarget(player);
-      if (preferredTarget == null) {
-        preferredTarget = resolveJoinPreferenceTarget(player);
-      }
-      if (preferredTarget == null) {
-        preferredTarget = resolveRecentReconnectTarget(player.getUniqueId());
-      }
+      String preferredTarget = resolveInitialTarget(player);
       if (preferredTarget != null && !preferredTarget.equals(target)) {
         var preferredServer = proxy.getServer(preferredTarget);
         if (preferredServer.isPresent()) {
@@ -569,6 +559,7 @@ public final class PlayerEvents {
 
     // If they switched from another backend, maybe that one is now empty -> schedule stop for it
     e.getPreviousServer().ifPresent(prev -> {
+      if (mgr.isKnown(joined)) joinPreferences.recordLast(playerId, joined);
       String prevName = prev.getServerInfo().getName();
       scheduleStopIfServerEmpty(prevName);
     });
@@ -623,6 +614,7 @@ public final class PlayerEvents {
     }
     if (reconnectServer != null && mgr.isKnown(reconnectServer)) {
       rememberRecentDisconnect(id, reconnectServer);
+      joinPreferences.recordLast(id, reconnectServer);
     }
     recentConnectIntent.remove(id);
 
@@ -1458,11 +1450,12 @@ public final class PlayerEvents {
 
   private String resolvePostJoinRedirectTarget(Player player, String joinedServer) {
     String forcedTarget = resolveManagedForcedHostTarget(player);
-    if (forcedTarget != null && !forcedTarget.equals(joinedServer) && mgr.isKnown(forcedTarget)) {
+    String preferenceTarget = resolveJoinPreferenceTarget(player);
+    boolean choiceWins = preferenceTarget != null && forcedTarget != null && forcedTarget.equals(cfg.primaryServerName());
+    if (forcedTarget != null && !choiceWins && !forcedTarget.equals(joinedServer) && mgr.isKnown(forcedTarget)) {
       return forcedTarget;
     }
 
-    String preferenceTarget = resolveJoinPreferenceTarget(player);
     if (preferenceTarget != null && !preferenceTarget.equals(joinedServer) && mgr.isKnown(preferenceTarget)) {
       return preferenceTarget;
     }
@@ -1525,6 +1518,19 @@ public final class PlayerEvents {
     String target = sanitizeServerName(hostCfg.server);
     if (target == null || !mgr.isKnown(target)) return null;
     return target;
+  }
+
+  /**
+   * First server for a new connection, or null for Velocity's own choice. An address that points at the
+   * primary server doesn't override the player's choice. A chosen server that isn't up yet is skipped here:
+   * the player lands on the primary, and onServerPostConnect starts it and sends them on.
+   */
+  private String resolveInitialTarget(Player player) {
+    String forced = resolveManagedForcedHostTarget(player);
+    if (forced != null && !forced.equals(cfg.primaryServerName())) return forced;
+    String preferred = resolveJoinPreferenceTarget(player);
+    if (preferred != null) return isReady(preferred) ? preferred : forced;
+    return forced != null ? forced : resolveRecentReconnectTarget(player.getUniqueId());
   }
 
   private String resolveJoinPreferenceTarget(Player player) {

@@ -18,11 +18,14 @@ import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import org.slf4j.Logger;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -252,6 +255,31 @@ public final class ServerManagerPlugin {
   /** Latest backend version (x.y.z) seen via ping, or null if unknown. Used by the /server menu. */
   public String serverVersion(String server) {
     return playerEvents != null ? playerEvents.serverVersion(server) : null;
+  }
+
+  /** Where a player lands when they join: a server name or "last". Used by ServerBridge's settings menu. */
+  public String joinPreference(UUID player) {
+    if (joinPreferences == null || config == null) return "";
+    String choice = joinPreferences.choice(player);
+    return choice == null ? config.primaryServerName() : choice;
+  }
+
+  /** Changes it, or moves to the next choice when {@code wanted} is null. Returns the new value, or null if it isn't a choice. */
+  public String setJoinPreference(UUID player, String wanted) throws IOException {
+    if (joinPreferences == null || config == null) return null;
+    List<String> choices = new ArrayList<>(config.joinChoices.isEmpty() ? config.servers.keySet() : config.joinChoices);
+    choices.removeIf(server -> !config.servers.containsKey(server));
+    choices.add(JoinPreferenceService.LAST);
+    String next = wanted == null
+        ? choices.get((choices.indexOf(joinPreference(player)) + 1) % choices.size())
+        : choices.stream().filter(choice -> choice.equalsIgnoreCase(wanted)).findFirst().orElse(null);
+    if (next == null) return null;
+    if (next.equals(config.primaryServerName())) {
+      joinPreferences.clearPreferredServer(player);
+    } else {
+      joinPreferences.setPreferredServer(player, next);
+    }
+    return next;
   }
 
   public CompletableFuture<Boolean> ensureServerReady(String server) {

@@ -8,7 +8,7 @@ Current backend target: Paper/Spigot `1.21.11` (validated command/whitelist beha
 - Starts the designated primary backend automatically on the first join and redirects the player with a customizable kick message.
 - Honors Velocity forced-host routing: when the proxy points a first-join at a non-primary backend, that server is started instead, with optional per-host MOTD and kick overrides.
 - Intercepts `/server <name>` (or GUI menu joins) to launch offline managed servers, keeps the player online, queues the connection, and auto-sends once the ping succeeds.
-- Players can set a preferred backend (`/sm preference`) so first-join routing goes directly there instead of the default hub.
+- Players can set a preferred backend, or `last` for the one they were on last (`/sm preference`, or ServerBridge's `/networksetting joinserver`) so first-join routing goes directly there instead of the default hub.
 - Remembers a player’s last managed backend for one minute after leaving or disconnecting; quick rejoins return them there automatically unless a forced-host route overrides it.
 - Three-state MOTD (offline/starting/online) driven by MiniMessage templates, including a distinct "starting" banner.
 - Graceful per-server shutdowns when a backend empties, plus a safety stop-all when the entire proxy is empty with optional startup grace.
@@ -193,6 +193,14 @@ serverMenu:
   tooltipEmpty: "<gray>empty</gray>"
   tooltipMore: "<gray>+<count> more</gray>"
   tooltipMaxPlayers: 10
+  dialog: false          # true opens /server as a ChatMenu screen (needs ChatMenu 2.5+ on every backend)
+  title: "Servers"       # the screen's title
+  descriptions:          # optional; also sets the order on the screen
+    hub: "the lobby"
+
+# Servers players can cycle through with /networksetting joinserver, besides "last". Empty means all of them.
+# If the chosen server isn't up, the player waits on the primary server while it starts.
+joinChoices: []
 
 moderation:
   enabled: true

@@ -21,7 +21,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * Stores each player's preferred managed backend for initial join routing.
  */
 public final class JoinPreferenceService {
-  public record Entry(UUID uuid, String server, long updatedAt) {}
+  /** Choice meaning "wherever I was last" instead of a fixed server. */
+  public static final String LAST = "last";
+
+  /** {@code last} is only tracked while the choice is {@link #LAST}. */
+  public record Entry(UUID uuid, String server, String last, long updatedAt) {}
 
   private final Logger log;
   private final Path dataFile;
@@ -34,17 +38,34 @@ public final class JoinPreferenceService {
     loadExisting();
   }
 
+  /** What the player picked: a server, {@link #LAST}, or null for no choice. */
+  public String choice(UUID uuid) {
+    Entry entry = uuid == null ? null : entries.get(uuid);
+    return entry == null ? null : sanitizeServer(entry.server());
+  }
+
+  /** The server that choice leads to right now, or null. */
   public String preferredServer(UUID uuid) {
-    if (uuid == null) return null;
-    Entry entry = entries.get(uuid);
-    if (entry == null) return null;
-    return sanitizeServer(entry.server());
+    String choice = choice(uuid);
+    return LAST.equals(choice) ? sanitizeServer(entries.get(uuid).last()) : choice;
+  }
+
+  /** Remembers where a player is, for those who asked to come back to their last server. */
+  public synchronized void recordLast(UUID uuid, String server) {
+    Entry entry = uuid == null ? null : entries.get(uuid);
+    if (entry == null || server == null || !LAST.equals(entry.server()) || server.equals(entry.last())) return;
+    entries.put(uuid, new Entry(uuid, LAST, server, System.currentTimeMillis()));
+    try {
+      persist();
+    } catch (IOException ex) {
+      log.warn("Could not save the last server for {}", uuid, ex);
+    }
   }
 
   public synchronized String setPreferredServer(UUID uuid, String server) throws IOException {
     String normalizedServer = sanitizeServer(server);
     if (uuid == null || normalizedServer == null) return null;
-    Entry entry = new Entry(uuid, normalizedServer, System.currentTimeMillis());
+    Entry entry = new Entry(uuid, normalizedServer, null, System.currentTimeMillis());
     entries.put(uuid, entry);
     persist();
     return normalizedServer;
@@ -78,7 +99,7 @@ public final class JoinPreferenceService {
       String server = sanitizeServer(value(map.get("server")));
       if (uuid == null || server == null) continue;
       long updatedAt = parseLong(map.get("updatedAt"), System.currentTimeMillis());
-      entries.put(uuid, new Entry(uuid, server, updatedAt));
+      entries.put(uuid, new Entry(uuid, server, sanitizeServer(value(map.get("last"))), updatedAt));
       loaded++;
     }
     log.info("Loaded {} join preference entries from {}", loaded, dataFile.toString().replace('\\', '/'));
@@ -96,6 +117,7 @@ public final class JoinPreferenceService {
           Map<String, Object> row = new LinkedHashMap<>();
           row.put("uuid", entry.uuid().toString());
           row.put("server", entry.server());
+          if (entry.last() != null) row.put("last", entry.last());
           row.put("updatedAt", entry.updatedAt());
           row.put("updatedAtIso", Instant.ofEpochMilli(entry.updatedAt()).toString());
           rows.add(row);

@@ -452,9 +452,9 @@ public final class ServerManagerCmd implements SimpleCommand {
       player.sendMessage(Component.text("Join preferences are not ready yet."));
       return;
     }
-    String raw = joinPreferences.preferredServer(player.getUniqueId());
-    if (raw == null) {
-      player.sendMessage(Component.text("Preferred join server: none"));
+    String raw = joinPreferences.choice(player.getUniqueId());
+    if (raw == null || JoinPreferenceService.LAST.equals(raw)) {
+      player.sendMessage(Component.text("Preferred join server: " + (raw == null ? "none" : "the last one you were on")));
       return;
     }
     String resolved = resolveKnownServer(raw);
@@ -471,7 +471,8 @@ public final class ServerManagerCmd implements SimpleCommand {
       player.sendMessage(Component.text("Join preferences are not ready yet."));
       return;
     }
-    String resolved = resolveKnownServer(serverToken);
+    String resolved = JoinPreferenceService.LAST.equalsIgnoreCase(serverToken)
+        ? JoinPreferenceService.LAST : resolveKnownServer(serverToken);
     if (resolved == null) {
       player.sendMessage(mm2(cfg.messages.unknownServer, serverToken, player.getUsername()));
       return;

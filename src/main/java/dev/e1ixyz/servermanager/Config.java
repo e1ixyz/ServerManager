@@ -19,6 +19,8 @@ public final class Config {
 
   public Motd motd = new Motd();
   public ServerMenu serverMenu = new ServerMenu();
+  /** Servers players can pick as their join server, besides "last". Empty means every managed server. */
+  public List<String> joinChoices = new ArrayList<>();
   public Map<String, ServerConfig> servers = new LinkedHashMap<>();
   /** Optional forced-host overrides keyed by hostname (case-insensitive). */
   public Map<String, ForcedHost> forcedHosts = new LinkedHashMap<>();
@@ -60,6 +62,11 @@ public final class Config {
     public String tooltipMore   = "<dark_gray><italic>…and <count> more</italic></dark_gray>";
     public int tooltipMaxPlayers = 15;
     public boolean showOffline = true;
+    /** Open as a ChatMenu screen instead of chat. Needs ChatMenu 2.5+ on every backend. */
+    public boolean dialog = false;
+    public String title = "Servers";
+    /** Optional line about each server, shown in the screen. */
+    public Map<String, String> descriptions = new LinkedHashMap<>();
   }
 
   public static final class Messages {
@@ -415,6 +422,8 @@ public final class Config {
 
     if (cfg.motd == null) cfg.motd = new Motd();
     if (cfg.serverMenu == null) cfg.serverMenu = new ServerMenu();
+    if (cfg.serverMenu.descriptions == null) cfg.serverMenu.descriptions = new LinkedHashMap<>();
+    if (cfg.joinChoices == null) cfg.joinChoices = new ArrayList<>();
     if (cfg.messages == null) cfg.messages = new Messages();
     if (cfg.messages.stealthBanKickMessages == null || cfg.messages.stealthBanKickMessages.isEmpty()) {
       cfg.messages.stealthBanKickMessages = new ArrayList<>(Messages.defaultStealthBanKickMessages());

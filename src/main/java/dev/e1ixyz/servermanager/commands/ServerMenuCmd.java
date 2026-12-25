@@ -68,6 +68,8 @@ public final class ServerMenuCmd implements SimpleCommand {
       return;
     }
 
+    if (menu.dialog && src instanceof Player player && screen(player, order, config).sendTo(player)) return;
+
     boolean isPlayer = src instanceof Player;
     if (menu.header != null && !menu.header.isBlank()) src.sendMessage(mm(menu.header));
     for (String name : order) {
@@ -94,6 +96,42 @@ public final class ServerMenuCmd implements SimpleCommand {
       src.sendMessage(line);
     }
     if (menu.footer != null && !menu.footer.isBlank()) src.sendMessage(mm(menu.footer));
+  }
+
+  /** The same list as a ChatMenu screen: one button per server, with who's on in its hover text. */
+  private ChatMenuScreen screen(Player viewer, List<String> order, Config config) {
+    Config.ServerMenu menu = config.serverMenu;
+    String current = viewer.getCurrentServer().map(c -> c.getServerInfo().getName()).orElse("");
+    List<String> info = new ArrayList<>();
+    List<ChatMenuScreen.Button> buttons = new ArrayList<>();
+    // Servers with a description come first, in the order they're described.
+    Set<String> sorted = new java.util.LinkedHashSet<>(menu.descriptions.keySet());
+    sorted.retainAll(order);
+    sorted.addAll(order);
+    for (String name : sorted) {
+      RegisteredServer rs = proxy.getServer(name).orElse(null);
+      if (rs == null) continue;
+      boolean up = config.servers == null || !config.servers.containsKey(name) || plugin.isServerUp(name);
+      if (!up && !menu.showOffline) continue;
+
+      String about = menu.descriptions.get(name);
+      if (about != null && !about.isBlank()) info.add("&b" + name + " &7- " + about);
+
+      List<String> players = rs.getPlayersConnected().stream().map(Player::getUsername)
+          .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+      List<String> hover = new ArrayList<>();
+      if (!up) hover.add("&7Asleep. Pick it and you'll be sent when it's ready.");
+      String version = up ? plugin.serverVersion(name) : null;
+      if (version != null && !version.isBlank()) hover.add("&7Minecraft " + version);
+      int shown = menu.tooltipMaxPlayers > 0 ? Math.min(players.size(), menu.tooltipMaxPlayers) : players.size();
+      players.subList(0, shown).forEach(player -> hover.add("&f" + player));
+      if (shown < players.size()) hover.add("&7and " + (players.size() - shown) + " more");
+      if (up && players.isEmpty()) hover.add("&7Nobody's on");
+
+      String state = name.equals(current) ? "&eyou're here" : up ? "&a" + players.size() + " online" : "&8asleep";
+      buttons.add(new ChatMenuScreen.Button("&f" + name + "&7: " + state, String.join("\n", hover), true, "server " + name));
+    }
+    return new ChatMenuScreen("server", menu.title, List.of(), List.of(new ChatMenuScreen.Section("", info, buttons)));
   }
 
   /** Build the hover tooltip: a header line plus one line per online player (capped). */
