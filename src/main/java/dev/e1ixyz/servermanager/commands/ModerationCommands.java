@@ -72,6 +72,7 @@ public final class ModerationCommands implements SimpleCommand {
       case "mute" -> handleMute(src, args);
       case "unmute" -> handleUnmute(src, args);
       case "warn" -> handleWarn(src, args);
+      case "kick" -> handleKick(src, args);
       case "banlist" -> handleList(src, moderation.bans(), "banlist", args);
       case "mutelist" -> handleList(src, moderation.mutes(), "mutelist", args);
       default -> src.sendMessage(Component.text("Unknown moderation command."));
@@ -85,7 +86,7 @@ public final class ModerationCommands implements SimpleCommand {
     if (moderation == null || !moderation.enabled()) return List.of();
 
     return switch (alias) {
-      case "ban", "stealthban", "ipban", "mute", "unmute", "warn", "unban" -> suggestPlayers(args);
+      case "ban", "stealthban", "ipban", "mute", "unmute", "warn", "kick", "unban" -> suggestPlayers(args);
       case "banlist", "mutelist" -> List.of();
       default -> List.of();
     };
@@ -316,6 +317,26 @@ public final class ModerationCommands implements SimpleCommand {
     proxy.getPlayer(target.uuid).ifPresent(p -> p.sendMessage(
         moderationMessage(cfg.messages.warnMessage, p.getUsername(), reason, 0)));
     src.sendMessage(Component.text("Warned " + target.display() + reasonSuffix(reason)));
+  }
+
+  private void handleKick(CommandSource src, String[] args) {
+    if (!has(src, "servermanager.moderation.kick", "servermanager.moderation.ban")) {
+      src.sendMessage(Component.text("You don't have permission."));
+      return;
+    }
+    if (args.length < 1) {
+      src.sendMessage(Component.text("Usage: /kick <player> [reason]"));
+      return;
+    }
+    Player target = proxy.getPlayer(args[0]).orElse(null);
+    if (target == null) {
+      src.sendMessage(Component.text("Player must be online."));
+      return;
+    }
+    String reason = args.length >= 2 ? joinArgs(args, 1) : "Kicked by " + nameOf(src);
+    target.disconnect(moderationMessage(cfg.messages.kickedMessage, target.getUsername(), reason, 0));
+    log.info("{} kicked {}: {}", nameOf(src), target.getUsername(), reason);
+    src.sendMessage(Component.text("Kicked " + target.getUsername() + reasonSuffix(reason)));
   }
 
   private void handleList(CommandSource src, List<ModerationService.Entry> entries, String alias, String[] args) {

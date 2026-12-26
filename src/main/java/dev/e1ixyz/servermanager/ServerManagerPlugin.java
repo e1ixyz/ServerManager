@@ -421,6 +421,7 @@ public final class ServerManagerPlugin {
       cm.register(cm.metaBuilder("mute").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("unmute").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("warn").plugin(this).build(), moderationCommands);
+      cm.register(cm.metaBuilder("kick").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("banlist").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("mutelist").plugin(this).build(), moderationCommands);
     } else {

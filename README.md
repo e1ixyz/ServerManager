@@ -18,7 +18,7 @@ Current backend target: Paper/Spigot `1.21.11` (validated command/whitelist beha
 - Optional macOS per-server Terminal windows (`openConsoleWindow`) for live backend logs plus command input forwarding.
 - Fully configurable player-facing messages, permissions-friendly management commands, and an optional network whitelist with self-serve onboarding through a Discord bot (players run `/link <code>`).
 - Reskinnable `/server` chat menu (replaces Velocity's built-in): a clickable server list with per-server online counts, live version tags, and a hover tooltip of who's connected.
-- Built-in moderation: `/ban`, `/stealthban`, `/ipban`, `/unban`, `/mute`, `/unmute`, `/warn`, plus `/banlist` and `/mutelist`. Banned players are blocked at login so they cannot start backends.
+- Built-in moderation: `/ban`, `/stealthban`, `/ipban`, `/unban`, `/mute`, `/unmute`, `/warn`, `/kick`, plus `/banlist` and `/mutelist`. Banned players are blocked at login so they cannot start backends.
 - In-game `/sm whitelist` tooling to view/add/remove entries from both the network whitelist and any managed vanilla `whitelist.json`.
 - Optional daily auto-restart time for servers held indefinitely, with 1-minute and 5-second warnings broadcast in-game.
 - Proxy shutdown now blocks all new managed starts, preventing hold auto-restart races during shutdown.
@@ -417,6 +417,7 @@ Managed servers are listed in config order, then any other Velocity server. All 
 - `/unban <player|ip>` — removes UUID/IP bans.
 - `/mute <player> [duration] [reason]` and `/unmute <player>` — mutes block chat and surface a clear muted message with expiry.
 - `/warn <player> [reason]` — notifies the player (not persisted).
+- `/kick <player> [reason]` — disconnects an online player from the network (not persisted). Needs `servermanager.moderation.kick` or `servermanager.moderation.ban`.
 - `/banlist`, `/mutelist` — paginated list view (10 entries per page) with clickable detail output.
 Permissions: `servermanager.moderation.ban`, `.stealthban`, `.ipban`, `.unban`, `.mute`, `.unmute`, `.warn`, `.view` (lists). Console bypasses checks. Bans are enforced at login, before any backend starts.
 

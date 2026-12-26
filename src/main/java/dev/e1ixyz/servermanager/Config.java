@@ -116,6 +116,7 @@ public final class Config {
     public String stateOffline   = "<red>offline</red>";
     public String bannedMessage  = "<red>You are banned.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>";
     public String mutedMessage   = "<red>You are muted.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>";
+    public String kickedMessage  = "<red>You were kicked.</red><newline><gray>Reason: <reason></gray>";
     public String warnMessage    = "<yellow>You have been warned: <reason></yellow>";
     public List<String> stealthBanKickMessages = new ArrayList<>(defaultStealthBanKickMessages());
 
@@ -306,6 +307,7 @@ public final class Config {
           stateOffline:   "<red>offline</red>"
           bannedMessage:  "<red>You are banned.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>"
           mutedMessage:   "<red>You are muted.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>"
+          kickedMessage:  "<red>You were kicked.</red><newline><gray>Reason: <reason></gray>"
           warnMessage:    "<yellow>You have been warned: <reason></yellow>"
           stealthBanKickMessages:
             - "Internal Exception: java.net.SocketException: Connection reset"
