@@ -152,9 +152,10 @@ public final class ServerManagerPlugin {
       }
       if (playerEvents != null) {
         playerEvents.shutdown();
+        // Only this one: unregisterListeners(this) would also drop onShutdown, which stops the servers cleanly.
+        proxy.getEventManager().unregisterListener(this, playerEvents);
         playerEvents = null;
       }
-      proxy.getEventManager().unregisterListeners(this);
       shutdownModeration();
 
       Config newConfig = Config.loadOrCreateDefault(dataDir.resolve("config.yml"), logger);
