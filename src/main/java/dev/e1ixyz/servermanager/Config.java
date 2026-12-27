@@ -21,6 +21,8 @@ public final class Config {
   public ServerMenu serverMenu = new ServerMenu();
   /** Servers players can pick as their join server, besides "last". Empty means every managed server. */
   public List<String> joinChoices = new ArrayList<>();
+  /** The server running the TitleScreen plugin, which gets everyone's status each second. Empty turns that off. */
+  public String titleScreenServer = "";
   public Map<String, ServerConfig> servers = new LinkedHashMap<>();
   /** Optional forced-host overrides keyed by hostname (case-insensitive). */
   public Map<String, ForcedHost> forcedHosts = new LinkedHashMap<>();

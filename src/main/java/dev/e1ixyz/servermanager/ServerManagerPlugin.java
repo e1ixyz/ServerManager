@@ -90,6 +90,7 @@ public final class ServerManagerPlugin {
         logger.info("ServerManager: /server menu enabled (replaced built-in).");
       }
 
+      new TitleScreenStatus(this, proxy).start();
       logger.info("ServerManager initialized. Primary: {}", config.primaryServerName());
     } catch (Exception ex) {
       logger.error("Failed to initialize ServerManager", ex);
@@ -231,6 +232,15 @@ public final class ServerManagerPlugin {
         && config.compatibility != null
         && config.compatibility.serverBridge != null
         && config.compatibility.serverBridge.enabled;
+  }
+
+  Config config() {
+    return config;
+  }
+
+  /** Up and answering pings, so players can join. {@link #isServerUp} is already true while it's starting. */
+  public boolean isServerReady(String server) {
+    return playerEvents != null && playerEvents.isServerReady(server);
   }
 
   /** True when Crafty Controller owns the backend processes (ServerManager defers lifecycle). */
