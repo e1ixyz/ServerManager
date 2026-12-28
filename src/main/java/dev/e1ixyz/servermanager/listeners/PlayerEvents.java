@@ -452,7 +452,8 @@ public final class PlayerEvents {
           && !vanillaWhitelist.isWhitelisted(target, player.getUniqueId(), player.getUsername())) {
         failQueuedArrivals(player.getUniqueId(), target);
         event.setResult(ServerPreConnectEvent.ServerResult.denied());
-        player.sendMessage(mm(cfg.messages.notWhitelistedBackend, target, player.getUsername()));
+        player.sendMessage(mm(!pluginOwner.canSee(player, target) ? cfg.messages.unknownServer
+            : pluginOwner.isComingSoon(target) ? cfg.messages.comingSoon : cfg.messages.notWhitelistedBackend, target, player.getUsername()));
         return;
       }
     }

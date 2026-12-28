@@ -63,6 +63,7 @@ public final class ServerMenuCmd implements SimpleCommand {
     }
 
     List<String> order = orderedServers(config);
+    order.removeIf(name -> !plugin.canSee(src, name));
     if (order.isEmpty()) {
       src.sendMessage(Component.text("No servers are configured."));
       return;
@@ -76,6 +77,10 @@ public final class ServerMenuCmd implements SimpleCommand {
       RegisteredServer rs = proxy.getServer(name).orElse(null);
       if (rs == null) continue;
       boolean managed = config.servers != null && config.servers.containsKey(name);
+      if (plugin.isComingSoonFor(src, name)) {
+        src.sendMessage(MINI.deserialize("  <gray>▸ <server></gray> <yellow>coming soon</yellow>", Placeholder.unparsed("server", name)));
+        continue;
+      }
       // ponytail: non-managed Velocity servers can't be liveness-checked here, so treat as online.
       boolean up = !managed || plugin.isServerUp(name);
       if (!up && !menu.showOffline) continue;
@@ -111,6 +116,11 @@ public final class ServerMenuCmd implements SimpleCommand {
     for (String name : sorted) {
       RegisteredServer rs = proxy.getServer(name).orElse(null);
       if (rs == null) continue;
+      if (plugin.isComingSoonFor(viewer, name)) {
+        info.add("&b" + name + " &7- coming soon");
+        buttons.add(new ChatMenuScreen.Button("&f" + name + "&7: &ecoming soon", "&7Not open yet", true, "server " + name));
+        continue;
+      }
       boolean up = config.servers == null || !config.servers.containsKey(name) || plugin.isServerUp(name);
       if (!up && !menu.showOffline) continue;
 
@@ -177,10 +187,14 @@ public final class ServerMenuCmd implements SimpleCommand {
       return;
     }
     String resolved = resolveServer(token);
-    if (resolved == null) {
+    if (resolved == null || !plugin.canSee(src, resolved)) {
       src.sendMessage(MINI.deserialize(normalize(config.messages.unknownServer),
           Placeholder.unparsed("server", token),
           Placeholder.unparsed("player", p.getUsername())));
+      return;
+    }
+    if (plugin.isComingSoonFor(p, resolved)) {
+      p.sendMessage(MINI.deserialize(normalize(config.messages.comingSoon), Placeholder.unparsed("server", resolved)));
       return;
     }
     RegisteredServer target = proxy.getServer(resolved).orElse(null);
@@ -239,6 +253,7 @@ public final class ServerMenuCmd implements SimpleCommand {
     String partial = (args.length == 1 ? args[0] : "").toLowerCase(Locale.ROOT);
     List<String> out = new ArrayList<>();
     for (String name : orderedServers(this.cfg)) {
+      if (!plugin.canSee(inv.source(), name)) continue;
       if (partial.isEmpty() || name.toLowerCase(Locale.ROOT).startsWith(partial)) out.add(name);
     }
     return out;

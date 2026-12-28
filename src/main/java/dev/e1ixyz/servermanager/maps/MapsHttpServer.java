@@ -82,10 +82,14 @@ public final class MapsHttpServer {
     http.createContext("/", this::handleRoot);
     if (cfg.tabs != null) {
       for (Config.MapTab t : cfg.tabs) {
-        if (t == null || t.path == null || t.backend == null) continue;
+        if (t == null || t.path == null || t.backend == null && !Boolean.TRUE.equals(t.comingSoon)) continue;
         String ctx = "/" + t.path.replaceAll("^/+|/+$", "");   // normalize to "/smp" (no trailing slash)
-        String backend = t.backend.replaceAll("/+$", "");        // "http://127.0.0.1:8124"
         if (ctx.equals("/")) continue;                           // don't clobber the wrapper
+        if (Boolean.TRUE.equals(t.comingSoon)) {
+          http.createContext(ctx, soonHandler(Objects.toString(t.label, t.path)));
+          continue;
+        }
+        String backend = t.backend.replaceAll("/+$", "");        // "http://127.0.0.1:8124"
         http.createContext(ctx, proxyHandler(ctx, backend));
       }
     }
@@ -192,6 +196,15 @@ public final class MapsHttpServer {
         """, escape(title), escape(title), buttons.toString(), frames.toString());
 
     sendHtml(ex, 200, html);
+  }
+
+  /** Stands in for a map that isn't public yet. */
+  private HttpHandler soonHandler(String label) {
+    String html = "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>" + escape(label) + "</title><body style=\"margin:0;height:100vh;display:grid;place-items:center;"
+        + "background:#0f1115;color:#f0f3f8;font:600 28px system-ui,sans-serif\"><div>" + escape(label) + " is coming soon</div></body></html>";
+    return ex -> {
+      try { sendHtml(ex, 200, html); } finally { ex.close(); }
+    };
   }
 
   // ---- reverse proxy -------------------------------------------------------

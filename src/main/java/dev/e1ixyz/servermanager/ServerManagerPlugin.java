@@ -238,6 +238,24 @@ public final class ServerManagerPlugin {
     return config;
   }
 
+  /** False when the server is hidden and this isn't the console or somebody on its whitelist. */
+  public boolean canSee(com.velocitypowered.api.command.CommandSource viewer, String server) {
+    ServerConfig serverCfg = config == null || config.servers == null || server == null ? null : config.servers.get(server);
+    if (serverCfg == null || !Boolean.TRUE.equals(serverCfg.hidden) || !(viewer instanceof Player player)) return true;
+    return vanillaWhitelist != null && vanillaWhitelist.isWhitelisted(server, player.getUniqueId(), player.getUsername());
+  }
+
+  public boolean isComingSoon(String server) {
+    ServerConfig serverCfg = config == null || config.servers == null || server == null ? null : config.servers.get(server);
+    return serverCfg != null && Boolean.TRUE.equals(serverCfg.comingSoon);
+  }
+
+  /** True when this player should only see that the server is on its way. */
+  public boolean isComingSoonFor(com.velocitypowered.api.command.CommandSource viewer, String server) {
+    return isComingSoon(server) && viewer instanceof Player player
+        && !(vanillaWhitelist != null && vanillaWhitelist.isWhitelisted(server, player.getUniqueId(), player.getUsername()));
+  }
+
   /** Up and answering pings, so players can join. {@link #isServerUp} is already true while it's starting. */
   public boolean isServerReady(String server) {
     return playerEvents != null && playerEvents.isServerReady(server);

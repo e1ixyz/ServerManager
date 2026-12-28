@@ -560,6 +560,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         if (!has(src, PERM_STATUS)) { src.sendMessage(mm0(config.messages.noPermission)); return; }
         src.sendMessage(mm0(config.messages.statusHeader));
         for (var name : config.servers.keySet()) {
+          if (!plugin.canSee(src, name)) continue;
           boolean running = plugin.isServerUp(name); // ping-based in Crafty mode, process handle otherwise
           String state = running ? config.messages.stateOnline : config.messages.stateOffline;
           long holdRemaining = manager.holdRemainingSeconds(name);
@@ -741,6 +742,10 @@ public final class ServerManagerCmd implements SimpleCommand {
 
   @Override
   public List<String> suggest(Invocation invocation) {
+    return suggestAll(invocation).stream().filter(option -> plugin.canSee(invocation.source(), option)).toList();
+  }
+
+  private List<String> suggestAll(Invocation invocation) {
     var src = invocation.source();
     var args = invocation.arguments();
     if (mgr == null || cfg == null) return List.of();

@@ -19,6 +19,10 @@ public final class ServerConfig {
   public Boolean vanillaWhitelistBypassesNetwork;
   /** When true, players added to the network whitelist are mirrored into this backend's whitelist. */
   public Boolean mirrorNetworkWhitelist;
+  /** Only players on this server's own whitelist can see it in menus, name it or join it. */
+  public Boolean hidden = false;
+  /** Everyone sees it, marked "coming soon", but only players on its own whitelist can join. */
+  public Boolean comingSoon = false;
   /**
    * When set (HH:mm), a server that is held indefinitely will auto-restart at this time daily.
    * Warnings are sent at 1 minute and 5 seconds before the restart kicks in.

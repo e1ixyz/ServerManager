@@ -16,7 +16,7 @@ import java.util.List;
 /** Tells the hub's TitleScreen plugin once a second which servers are up and how many are on. The layout matches its ServerStatus. */
 final class TitleScreenStatus {
   private static final MinecraftChannelIdentifier CHANNEL = MinecraftChannelIdentifier.from("titlescreen:status");
-  private static final int ASLEEP = 0, STARTING = 1, ONLINE = 2;
+  private static final int ASLEEP = 0, STARTING = 1, ONLINE = 2, SOON = 3;
 
   private final ServerManagerPlugin plugin;
   private final ProxyServer proxy;
@@ -50,7 +50,7 @@ final class TitleScreenStatus {
       out.writeByte(names.size());
       for (String name : names) {
         out.writeUTF(name);
-        out.writeByte(plugin.isServerReady(name) ? ONLINE : plugin.isServerUp(name) ? STARTING : ASLEEP);
+        out.writeByte(plugin.isComingSoon(name) ? SOON : plugin.isServerReady(name) ? ONLINE : plugin.isServerUp(name) ? STARTING : ASLEEP);
         out.writeInt(proxy.getServer(name).map(server -> server.getPlayersConnected().size()).orElse(0));
       }
     } catch (IOException ex) {
