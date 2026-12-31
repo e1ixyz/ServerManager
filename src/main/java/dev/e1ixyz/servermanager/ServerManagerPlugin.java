@@ -32,6 +32,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import dev.e1ixyz.servermanager.commands.ModerationCommands;
+import dev.e1ixyz.servermanager.commands.StaffMenu;
 
 @Plugin(
   id = "servermanager",
@@ -57,6 +58,7 @@ public final class ServerManagerPlugin {
   private ServerMenuCmd serverMenuCommand;
   private ModerationService moderation;
   private ModerationCommands moderationCommands;
+  private StaffMenu staffMenu;
   private final Set<ManagedLifecycleListener> lifecycleListeners = ConcurrentHashMap.newKeySet();
 
   @Inject
@@ -457,8 +459,15 @@ public final class ServerManagerPlugin {
       cm.register(cm.metaBuilder("kick").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("banlist").plugin(this).build(), moderationCommands);
       cm.register(cm.metaBuilder("mutelist").plugin(this).build(), moderationCommands);
+      if (StaffMenu.supported()) {
+        staffMenu = new StaffMenu(this, proxy, moderationCommands);
+        staffMenu.updateState(moderation, whitelistService);
+        moderationCommands.setStaffMenu(staffMenu);
+        cm.register(cm.metaBuilder("staff").plugin(this).build(), staffMenu);
+      }
     } else {
       moderationCommands.updateState(config, moderation, whitelistService);
+      if (staffMenu != null) staffMenu.updateState(moderation, whitelistService);
     }
   }
 

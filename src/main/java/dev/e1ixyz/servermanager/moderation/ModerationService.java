@@ -29,6 +29,7 @@ public final class ModerationService {
   private final Map<String, Entry> bansByIp = new ConcurrentHashMap<>();
   private final Map<UUID, Entry> mutesByUuid = new ConcurrentHashMap<>();
   private final ExecutorService persistExecutor;
+  private final ModerationHistory history;
   private final AtomicBoolean persistQueued = new AtomicBoolean(false);
   private final AtomicBoolean persistDirty = new AtomicBoolean(false);
 
@@ -43,8 +44,11 @@ public final class ModerationService {
       t.setDaemon(true);
       return t;
     });
+    this.history = new ModerationHistory(dataFile.resolveSibling("moderation-history.jsonl"), log);
     load();
   }
+
+  public ModerationHistory history() { return history; }
 
   public boolean enabled() { return cfg != null && cfg.enabled; }
 

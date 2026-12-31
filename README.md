@@ -419,7 +419,10 @@ Managed servers are listed in config order, then any other Velocity server. All 
 - `/mute <player> [duration] [reason]` and `/unmute <player>` — mutes block chat and surface a clear muted message with expiry.
 - `/warn <player> [reason]` — notifies the player (not persisted).
 - `/kick <player> [reason]` — disconnects an online player from the network (not persisted). Needs `servermanager.moderation.kick` or `servermanager.moderation.ban`.
-- `/banlist`, `/mutelist` — paginated list view (10 entries per page) with clickable detail output.
+- `/banlist`, `/mutelist` — paginated list view (10 entries per page) with clickable detail output. Players get a menu instead when ChatMenu 2.11+ is on the proxy and their server.
+- `/staff [player]` — one menu for staff, also drawn by ChatMenu: who's online, search by part of a name, reports, bans, mutes, history and tools. A player's page leads to punishing them, their record, where and how long they've played, who else joined from the same connection, and their inventory. Open to anyone with `reportsystem.reports` or one of the `servermanager.moderation` permissions. Buttons for things they may not do are left out.
+
+Every ban, mute, kick, warning, unban and unmute is added to `moderation-history.jsonl`, next to the ban list. The staff menu reads it.
 Permissions: `servermanager.moderation.ban`, `.stealthban`, `.ipban`, `.unban`, `.mute`, `.unmute`, `.warn`, `.view` (lists). Console bypasses checks. Bans are enforced at login, before any backend starts.
 
 ## Logging

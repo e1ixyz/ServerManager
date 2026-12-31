@@ -38,6 +38,7 @@ public final class ModerationCommands implements SimpleCommand {
   private volatile ModerationService moderation;
   private volatile WhitelistService whitelist;
   private final Logger log;
+  private StaffMenu staff;
 
   public ModerationCommands(ProxyServer proxy, Config cfg, ModerationService moderation, WhitelistService whitelist, Logger log) {
     this.proxy = proxy;
@@ -51,6 +52,23 @@ public final class ModerationCommands implements SimpleCommand {
     this.cfg = cfg;
     this.moderation = moderation;
     this.whitelist = whitelist;
+  }
+
+  /** With it, /banlist and /mutelist are menus for players. */
+  public void setStaffMenu(StaffMenu staff) { this.staff = staff; }
+
+  /** Takes back a ban or mute from the staff menu. False if they may not, or it's gone already. */
+  boolean lift(Player by, ModerationService.Entry entry) {
+    boolean mute = entry.type() == ModerationService.Type.MUTE;
+    if (!has(by, mute ? "servermanager.moderation.unmute" : "servermanager.moderation.unban")) return false;
+    try {
+      if (!(mute ? moderation.unmute(entry.uuid()) : moderation.unban(entry.uuid(), entry.ip()))) return false;
+    } catch (IOException ex) {
+      log.error("Failed to lift a ban or mute", ex);
+      return false;
+    }
+    moderation.history().add(mute ? "unmute" : "unban", entry.uuid(), displayName(entry), null, nameOf(by), 0);
+    return true;
   }
 
   @Override
@@ -73,8 +91,8 @@ public final class ModerationCommands implements SimpleCommand {
       case "unmute" -> handleUnmute(src, args);
       case "warn" -> handleWarn(src, args);
       case "kick" -> handleKick(src, args);
-      case "banlist" -> handleList(src, moderation.bans(), "banlist", args);
-      case "mutelist" -> handleList(src, moderation.mutes(), "mutelist", args);
+      case "banlist" -> { if (!menu(src, args, "bans")) handleList(src, moderation.bans(), "banlist", args); }
+      case "mutelist" -> { if (!menu(src, args, "mutes")) handleList(src, moderation.mutes(), "mutelist", args); }
       default -> src.sendMessage(Component.text("Unknown moderation command."));
     }
   }
@@ -90,6 +108,10 @@ public final class ModerationCommands implements SimpleCommand {
       case "banlist", "mutelist" -> List.of();
       default -> List.of();
     };
+  }
+
+  private boolean menu(CommandSource src, String[] args, String page) {
+    return staff != null && args.length == 0 && src instanceof Player player && staff.open(player, page);
   }
 
   private void handleBan(CommandSource src, String[] args) {
@@ -119,6 +141,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
       return;
     }
+    moderation.history().add("ban", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
     proxy.getPlayer(target.uuid).ifPresent(p -> p.disconnect(
         moderationMessage(cfg.messages.bannedMessage, p.getUsername(), parsed.reason, expiresAt)));
     src.sendMessage(Component.text("Banned " + target.display() + suffix(expiresAt) + reasonSuffix(parsed.reason)));
@@ -151,6 +174,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
       return;
     }
+    moderation.history().add("stealthban", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
     proxy.getPlayer(target.uuid).ifPresent(p -> p.disconnect(Component.text(randomStealthKickMessage())));
     src.sendMessage(Component.text("Stealth-banned " + target.display() + suffix(expiresAt) + reasonSuffix(parsed.reason)));
   }
@@ -184,6 +208,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
       return;
     }
+    moderation.history().add("ipban", target.uuid, target.uuid != null ? target.display() : ip, parsed.reason, nameOf(src), expiresAt);
     if (target.uuid != null) {
       proxy.getPlayer(target.uuid).ifPresent(p -> p.disconnect(
           moderationMessage(cfg.messages.bannedMessage, p.getUsername(), parsed.reason, expiresAt)));
@@ -231,6 +256,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("No matching ban found for that player/IP."));
       return;
     }
+    moderation.history().add("unban", uuid, target.name() != null ? target.name() : ip, null, nameOf(src), 0);
     src.sendMessage(Component.text("Unbanned " + (target.name() != null ? target.name() : (ip != null ? ip : "unknown"))));
   }
 
@@ -261,6 +287,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("Failed to update mute list: " + ex.getMessage()));
       return;
     }
+    moderation.history().add("mute", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
     proxy.getPlayer(target.uuid).ifPresent(p -> p.sendMessage(
         moderationMessage(cfg.messages.mutedMessage, p.getUsername(), parsed.reason, expiresAt)));
     src.sendMessage(Component.text("Muted " + target.display() + suffix(expiresAt) + reasonSuffix(parsed.reason)));
@@ -296,6 +323,7 @@ public final class ModerationCommands implements SimpleCommand {
       src.sendMessage(Component.text("No active mute found for that player."));
       return;
     }
+    moderation.history().add("unmute", target.uuid, target.display(), null, nameOf(src), 0);
     src.sendMessage(Component.text("Unmuted " + target.display()));
   }
 
@@ -314,6 +342,7 @@ public final class ModerationCommands implements SimpleCommand {
       return;
     }
     String reason = args.length >= 2 ? joinArgs(args, 1) : "Warned by " + nameOf(src);
+    moderation.history().add("warn", target.uuid, target.display(), reason, nameOf(src), 0);
     proxy.getPlayer(target.uuid).ifPresent(p -> p.sendMessage(
         moderationMessage(cfg.messages.warnMessage, p.getUsername(), reason, 0)));
     src.sendMessage(Component.text("Warned " + target.display() + reasonSuffix(reason)));
@@ -334,6 +363,7 @@ public final class ModerationCommands implements SimpleCommand {
       return;
     }
     String reason = args.length >= 2 ? joinArgs(args, 1) : "Kicked by " + nameOf(src);
+    moderation.history().add("kick", target.getUniqueId(), target.getUsername(), reason, nameOf(src), 0);
     target.disconnect(moderationMessage(cfg.messages.kickedMessage, target.getUsername(), reason, 0));
     log.info("{} kicked {}: {}", nameOf(src), target.getUsername(), reason);
     src.sendMessage(Component.text("Kicked " + target.getUsername() + reasonSuffix(reason)));
@@ -475,7 +505,7 @@ public final class ModerationCommands implements SimpleCommand {
     return (src instanceof Player p) ? p.getUsername() : "CONSOLE";
   }
 
-  private boolean has(CommandSource src, String... perms) {
+  static boolean has(CommandSource src, String... perms) {
     if (!(src instanceof Player)) return true;
     for (String perm : perms) {
       if (perm != null && src.hasPermission(perm)) return true;
@@ -594,7 +624,7 @@ public final class ModerationCommands implements SimpleCommand {
     return null;
   }
 
-  private String displayName(ModerationService.Entry e) {
+  String displayName(ModerationService.Entry e) {
     if (e.name() != null && !e.name().isBlank()) return e.name();
     if (e.uuid() != null) {
       var online = proxy.getPlayer(e.uuid());

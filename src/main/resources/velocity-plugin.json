@@ -3,5 +3,8 @@
   "name": "ServerManager",
   "version": "0.1.0",
   "main": "dev.e1ixyz.servermanager.ServerManagerPlugin",
-  "authors": ["e1ixyz"]
+  "authors": ["e1ixyz"],
+  "dependencies": [
+    {"id": "chatmenuproxy", "optional": true}
+  ]
 }
