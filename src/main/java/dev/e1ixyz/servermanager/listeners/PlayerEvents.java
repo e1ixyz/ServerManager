@@ -1518,17 +1518,20 @@ public final class PlayerEvents {
 
     String target = sanitizeServerName(hostCfg.server);
     if (target == null || !mgr.isKnown(target)) return null;
-    return target;
+    // The address of a hidden server is like any other address to somebody who may not know about it
+    return pluginOwner.canSee(player, target) ? target : null;
   }
 
   /**
    * First server for a new connection, or null for Velocity's own choice. An address that points at the
-   * primary server doesn't override the player's choice. A chosen server that isn't up yet is skipped here:
-   * the player lands on the primary, and onServerPostConnect starts it and sends them on.
+   * primary server doesn't override the player's choice. A server that isn't up yet is skipped here: the
+   * player lands on the primary, and onServerPostConnect starts it and sends them on. Only when the primary
+   * isn't up either, the address's own server is started and the player is asked to rejoin.
    */
   private String resolveInitialTarget(Player player) {
+    String primary = cfg.primaryServerName();
     String forced = resolveManagedForcedHostTarget(player);
-    if (forced != null && !forced.equals(cfg.primaryServerName())) return forced;
+    if (forced != null && !forced.equals(primary)) return isReady(forced) || !isReady(primary) ? forced : primary;
     String preferred = resolveJoinPreferenceTarget(player);
     if (preferred != null) return isReady(preferred) ? preferred : forced;
     return forced != null ? forced : resolveRecentReconnectTarget(player.getUniqueId());
@@ -1541,12 +1544,13 @@ public final class PlayerEvents {
     return preferred;
   }
 
+  /** The server whose name and state the server list shows. Anybody can ping, so a hidden one shows the primary instead. */
   private String resolveTrackedServer(Config.ForcedHost hostCfg, String normalizedHost) {
     String explicit = (hostCfg != null) ? sanitizeServerName(hostCfg.server) : null;
-    if (explicit != null) return explicit;
+    if (explicit != null && !pluginOwner.isHidden(explicit)) return explicit;
 
     String viaVelocity = findVelocityForcedHost(normalizedHost);
-    if (viaVelocity != null) return viaVelocity;
+    if (viaVelocity != null && !pluginOwner.isHidden(viaVelocity)) return viaVelocity;
 
     String primary = sanitizeServerName(cfg.primaryServerName());
     return primary;

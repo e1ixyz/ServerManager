@@ -338,9 +338,10 @@ Notes:
   or a blank `invite`/token), non-whitelisted players have no way to redeem — there is no web fallback.
 
 ## Forced-Host Overrides
-- Each hostname under `forcedHosts` maps to a managed server name. When a player joins through that host (including their very first proxy join), the plugin starts that backend instead of the primary start-on-join server.
+- Each hostname under `forcedHosts` maps to a managed server name. When a player joins through that host (including their very first proxy join), they go to that backend instead of the primary start-on-join server. If it's asleep, they wait on the primary server and are sent on when it's up. Only when the primary isn't up either are they kicked and asked to rejoin.
+- When the server has `hidden: true`, its hostname works like any other for everybody who isn't on its whitelist, and the server list shows the primary server's state.
 - Optional `motd` blocks mirror the top-level MOTD structure; any missing field falls back to the global text.
-- `kickMessage` lets you display host-specific messaging when a backend must boot before the player can connect.
+- `kickMessage` lets you display host-specific messaging for that kick.
 - Hostnames are matched case-insensitively and may include ports (which are stripped). Leave the section empty to rely on the global defaults.
 - MOTD overrides (and the `{server}` placeholder) require the status ping to reach Velocity with the same hostname. If you front Velocity with a proxy/DDoS shield such as TCPShield or Cloudflare Spectrum, register each forced-host subdomain so the ping is not rewritten to the root domain; otherwise the MOTD falls back to the primary server.
 
