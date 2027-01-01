@@ -54,10 +54,10 @@ public final class ServerManagerCmd implements SimpleCommand {
   private static final int UPDATE_READY_TIMEOUT_SECONDS = 120;
   private static final int UPDATE_DRAIN_TIMEOUT_SECONDS = 20;
   private static final int UPDATE_TRANSFER_RETRY_ATTEMPTS = 5;
-  private static final String WL_USAGE = "<gray>Usage:</gray> <white>/sm whitelist <green>network</green>|<green>vanilla</green> …</white>";
-  private static final String WL_NETWORK_USAGE = "<gray>Usage:</gray> <white>/sm whitelist network <green>list</green>|<green>add</green>|<green>remove</green> …</white>";
-  private static final String WL_VANILLA_USAGE = "<gray>Usage:</gray> <white>/sm whitelist vanilla <server> <green>list</green>|<green>add</green>|<green>remove</green>|<green>on</green>|<green>off</green>|<green>status</green> …</white>";
-  private static final String PREF_USAGE = "<gray>Usage:</gray> <white>/sm preference <green>set</green> <server>|<green>clear</green>|<green>status</green>|<green>join</green> [server]</white>";
+  private static final String WL_USAGE = "Usage: /sm whitelist network|vanilla ...";
+  private static final String WL_NETWORK_USAGE = "Usage: /sm whitelist network list|add|remove ...";
+  private static final String WL_VANILLA_USAGE = "Usage: /sm whitelist vanilla <server> list|add|remove|on|off|status ...";
+  private static final String PREF_USAGE = "Usage: /sm preference set <server>|clear|status|join [server]";
   private static final SubcommandMeta CMD_STATUS = command("status", PERM_STATUS);
   private static final SubcommandMeta CMD_START = command("start", PERM_START);
   private static final SubcommandMeta CMD_STOP = command("stop", PERM_STOP);
@@ -71,16 +71,16 @@ public final class ServerManagerCmd implements SimpleCommand {
       CMD_STATUS, CMD_START, CMD_STOP, CMD_HOLD, CMD_UPDATEPLUGINS, CMD_RELOAD, CMD_WHITELIST, CMD_PREFERENCE, CMD_HELP
   );
   private static final List<HelpEntry> HELP_ENTRIES = List.of(
-      help(CMD_STATUS, "<white>/sm status</white> <gray>- View the state of all managed servers.</gray>"),
-      help(CMD_START, "<white>/sm start [server]</white> <gray>- Start a managed server manually.</gray>"),
-      help(CMD_STOP, "<white>/sm stop [server]</white> <gray>- Stop a running managed server.</gray>"),
-      help(CMD_HOLD, "<white>/sm hold [server] [duration|forever|clear]</white> <gray>- Hold a server online or clear the hold.</gray>"),
-      help(CMD_UPDATEPLUGINS, "<white>/sm updateplugins [server] [waiting]</white> <gray>- Move everyone to a waiting server, restart the target backend, then move everyone back.</gray>"),
-      help(CMD_RELOAD, "<white>/sm reload</white> <gray>- Reload ServerManager config and listeners.</gray>"),
-      help(CMD_WHITELIST, "<white>/sm whitelist network <list|add|remove></white> <gray>- Manage the shared network whitelist.</gray>"),
-      help(CMD_WHITELIST, "<white>/sm whitelist vanilla [server] <list|add|remove|on|off|status></white> <gray>- Manage vanilla whitelist settings per backend.</gray>"),
-      help(CMD_PREFERENCE, "<white>/sm preference <set|clear|status|join></white> <gray>- Set your preferred backend for direct joins.</gray>"),
-      help(CMD_HELP, "<white>/sm help</white> <gray>- Show this staff help menu.</gray>")
+      help(CMD_STATUS, "/sm status - View the state of all managed servers."),
+      help(CMD_START, "/sm start [server] - Start a managed server manually."),
+      help(CMD_STOP, "/sm stop [server] - Stop a running managed server."),
+      help(CMD_HOLD, "/sm hold [server] [duration|forever|clear] - Hold a server online or clear the hold."),
+      help(CMD_UPDATEPLUGINS, "/sm updateplugins [server] [waiting] - Move everyone to a waiting server, restart the target backend, then move everyone back."),
+      help(CMD_RELOAD, "/sm reload - Reload ServerManager config and listeners."),
+      help(CMD_WHITELIST, "/sm whitelist network <list|add|remove> - Manage the shared network whitelist."),
+      help(CMD_WHITELIST, "/sm whitelist vanilla [server] <list|add|remove|on|off|status> - Manage vanilla whitelist settings per backend."),
+      help(CMD_PREFERENCE, "/sm preference <set|clear|status|join> - Set your preferred backend for direct joins."),
+      help(CMD_HELP, "/sm help - Show this staff help menu.")
   );
   private static final List<String> HOLD_KEYWORDS = List.of("clear", "cancel", "off", "remove");
   private static final List<String> HOLD_FOREVER_KEYWORDS = List.of("forever", "infinite", "inf", "infinity", "always", "permanent", "perma", "indefinite");
@@ -169,7 +169,7 @@ public final class ServerManagerCmd implements SimpleCommand {
 
   private void handleNetworkWhitelist(CommandSource src, String[] args) {
     if (whitelist == null) {
-      src.sendMessage(Component.text("Network whitelist storage is not initialized."));
+      src.sendMessage(Say.of("§4Network whitelist storage is not initialized."));
       return;
     }
     if (args.length == 0) {
@@ -189,7 +189,7 @@ public final class ServerManagerCmd implements SimpleCommand {
               + " (" + entry.uuid() + ")"));
         }
         if (entries.size() > limit) {
-          src.sendMessage(Component.text(" …and " + (entries.size() - limit) + " more."));
+          src.sendMessage(Component.text(" ...and " + (entries.size() - limit) + " more."));
         }
       }
       case "add" -> {
@@ -199,7 +199,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         }
         Target target = resolveUuidTarget(args[1], args.length >= 3 ? args[2] : null);
         if (target == null || target.uuid() == null) {
-          src.sendMessage(Component.text("Player must be online or specify a UUID."));
+          src.sendMessage(Say.of("§4Player must be online or specify a UUID."));
           return;
         }
         try {
@@ -207,7 +207,7 @@ public final class ServerManagerCmd implements SimpleCommand {
           plugin.mirrorNetworkWhitelistEntry(target.uuid(), target.name());
         } catch (IOException ex) {
           log.error("Failed to add network whitelist entry", ex);
-          src.sendMessage(Component.text("Failed to update whitelist: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist: §f" + ex.getMessage()));
           return;
         }
         src.sendMessage(Component.text("Added " + displayName(target.name(), target.uuid()) + " to the network whitelist."));
@@ -236,11 +236,11 @@ public final class ServerManagerCmd implements SimpleCommand {
           removed = whitelist.remove(uuid, nameHint);
         } catch (IOException ex) {
           log.error("Failed to remove network whitelist entry", ex);
-          src.sendMessage(Component.text("Failed to update whitelist: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist: §f" + ex.getMessage()));
           return;
         }
         if (!removed) {
-          src.sendMessage(Component.text("No matching whitelist entry."));
+          src.sendMessage(Say.of("§4No matching whitelist entry."));
           return;
         }
         plugin.removeNetworkWhitelistEntry(resolvedUuid, resolvedName);
@@ -261,7 +261,7 @@ public final class ServerManagerCmd implements SimpleCommand {
     }
     String server = args[0];
     if (!vanillaWhitelist.tracksServer(server)) {
-      src.sendMessage(Component.text("Unknown managed server: " + server));
+      src.sendMessage(Say.of("§4Unknown managed server: §f" + server));
       return;
     }
     if (args.length == 1) {
@@ -281,11 +281,11 @@ public final class ServerManagerCmd implements SimpleCommand {
             src.sendMessage(Component.text(" - " + displayName(entry.name(), entry.uuid())));
           }
           if (entries.size() > limit) {
-            src.sendMessage(Component.text(" …and " + (entries.size() - limit) + " more."));
+            src.sendMessage(Component.text(" ...and " + (entries.size() - limit) + " more."));
           }
         } catch (IOException ex) {
           log.error("Failed to read vanilla whitelist", ex);
-          src.sendMessage(Component.text("Failed to read whitelist: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to read whitelist: §f" + ex.getMessage()));
         }
       }
       case "add" -> {
@@ -295,14 +295,14 @@ public final class ServerManagerCmd implements SimpleCommand {
         }
         Target target = resolveVanillaTarget(args[2], args.length >= 4 ? args[3] : null);
         if (target == null || (target.uuid() == null && (target.name() == null || target.name().isBlank()))) {
-          src.sendMessage(Component.text("Provide a player name or UUID."));
+          src.sendMessage(Say.of("§4Provide a player name or UUID."));
           return;
         }
         try {
           vanillaWhitelist.addEntry(server, target.uuid(), target.name());
         } catch (IOException ex) {
           log.error("Failed to add vanilla whitelist entry", ex);
-          src.sendMessage(Component.text("Failed to update whitelist: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist: §f" + ex.getMessage()));
           return;
         }
         if (target.name() != null && !target.name().isBlank()) {
@@ -322,12 +322,12 @@ public final class ServerManagerCmd implements SimpleCommand {
         try {
           boolean removed = vanillaWhitelist.removeEntry(server, uuid, name);
           if (!removed) {
-            src.sendMessage(Component.text("No matching entry for that player."));
+            src.sendMessage(Say.of("§4No matching entry for that player."));
             return;
           }
         } catch (IOException ex) {
           log.error("Failed to remove vanilla whitelist entry", ex);
-          src.sendMessage(Component.text("Failed to update whitelist: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist: §f" + ex.getMessage()));
           return;
         }
         if (name != null && !name.isBlank()) {
@@ -346,7 +346,7 @@ public final class ServerManagerCmd implements SimpleCommand {
           src.sendMessage(Component.text(prefix + suffix));
         } catch (IOException ex) {
           log.error("Failed to enable vanilla whitelist", ex);
-          src.sendMessage(Component.text("Failed to update whitelist setting: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist setting: §f" + ex.getMessage()));
         }
       }
       case "off", "disable", "disabled" -> {
@@ -358,7 +358,7 @@ public final class ServerManagerCmd implements SimpleCommand {
           src.sendMessage(Component.text(prefix + suffix));
         } catch (IOException ex) {
           log.error("Failed to disable vanilla whitelist", ex);
-          src.sendMessage(Component.text("Failed to update whitelist setting: " + ex.getMessage()));
+          src.sendMessage(Say.of("§4Failed to update whitelist setting: §f" + ex.getMessage()));
         }
       }
       case "status", "state" -> {
@@ -382,11 +382,11 @@ public final class ServerManagerCmd implements SimpleCommand {
 
   private void handlePreferenceCommand(CommandSource src, String[] args) {
     if (!(src instanceof Player player)) {
-      src.sendMessage(Component.text("Only players can use preference commands."));
+      src.sendMessage(Say.of("§4Only players can use this command."));
       return;
     }
     if (mgr == null || cfg == null || joinPreferences == null) {
-      player.sendMessage(Component.text("Join preferences are not ready yet."));
+      player.sendMessage(Say.of("§4Join preferences are not ready yet."));
       return;
     }
 
@@ -410,11 +410,11 @@ public final class ServerManagerCmd implements SimpleCommand {
           if (removed) {
             player.sendMessage(Component.text("Cleared your preferred join server."));
           } else {
-            player.sendMessage(Component.text("You do not have a preferred join server set."));
+            player.sendMessage(Say.of("§4You do not have a preferred join server set."));
           }
         } catch (IOException ex) {
           log.error("Failed to clear join preference for {}", player.getUsername(), ex);
-          player.sendMessage(Component.text("Failed to clear join preference. Please try again."));
+          player.sendMessage(Say.of("§4Failed to clear join preference. Please try again."));
         }
       }
       case "join" -> {
@@ -431,7 +431,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         String preferred = joinPreferences.preferredServer(player.getUniqueId());
         String resolved = resolveKnownServer(preferred);
         if (resolved == null) {
-          player.sendMessage(Component.text("No valid preferred server is set. Use /sm preference set <server>."));
+          player.sendMessage(Say.of("§4No valid preferred server is set. Use /sm preference set <server>."));
           return;
         }
         connectPlayerToServer(player, resolved);
@@ -449,7 +449,7 @@ public final class ServerManagerCmd implements SimpleCommand {
 
   private void showPreferenceStatus(Player player) {
     if (joinPreferences == null) {
-      player.sendMessage(Component.text("Join preferences are not ready yet."));
+      player.sendMessage(Say.of("§4Join preferences are not ready yet."));
       return;
     }
     String raw = joinPreferences.choice(player.getUniqueId());
@@ -468,7 +468,7 @@ public final class ServerManagerCmd implements SimpleCommand {
 
   private void setJoinPreference(Player player, String serverToken) {
     if (joinPreferences == null) {
-      player.sendMessage(Component.text("Join preferences are not ready yet."));
+      player.sendMessage(Say.of("§4Join preferences are not ready yet."));
       return;
     }
     String resolved = JoinPreferenceService.LAST.equalsIgnoreCase(serverToken)
@@ -484,7 +484,7 @@ public final class ServerManagerCmd implements SimpleCommand {
       player.sendMessage(Component.text("Use /sm preference join to connect there now."));
     } catch (IOException ex) {
       log.error("Failed to save join preference for {}", player.getUsername(), ex);
-      player.sendMessage(Component.text("Failed to save join preference. Please try again."));
+      player.sendMessage(Say.of("§4Failed to save join preference. Please try again."));
     }
   }
 
@@ -492,7 +492,7 @@ public final class ServerManagerCmd implements SimpleCommand {
     if (player == null || server == null) return;
     RegisteredServer target = proxy.getServer(server).orElse(null);
     if (target == null) {
-      player.sendMessage(Component.text("Velocity does not know server " + server + "."));
+      player.sendMessage(Say.of("§4Velocity does not know server §f" + server + "§4."));
       return;
     }
 
@@ -500,7 +500,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         .map(conn -> conn.getServerInfo().getName())
         .orElse(null);
     if (server.equalsIgnoreCase(current)) {
-      player.sendMessage(Component.text("You are already connected to " + server + "."));
+      player.sendMessage(Say.of("§4You are already connected to §f" + server + "§4."));
       return;
     }
 
@@ -508,7 +508,7 @@ public final class ServerManagerCmd implements SimpleCommand {
     player.createConnectionRequest(target).connect().whenComplete((result, error) -> {
       if (error != null) {
         log.warn("Failed preference connection for {} -> {}", player.getUsername(), server, error);
-        player.sendMessage(Component.text("Failed to connect to " + server + "."));
+        player.sendMessage(Say.of("§4Failed to connect to §f" + server + "§4."));
         return;
       }
       if (result == null || result.isSuccessful()) {
@@ -516,7 +516,7 @@ public final class ServerManagerCmd implements SimpleCommand {
       }
       result.getReasonComponent().ifPresentOrElse(
           player::sendMessage,
-          () -> player.sendMessage(Component.text("Failed to connect to " + server + ".")));
+          () -> player.sendMessage(Say.of("§4Failed to connect to §f" + server + "§4.")));
     });
   }
 
@@ -543,7 +543,7 @@ public final class ServerManagerCmd implements SimpleCommand {
     Config config = this.cfg;
 
     if (manager == null || config == null) {
-      src.sendMessage(Component.text("ServerManager is not ready."));
+      src.sendMessage(Say.of("§4ServerManager is not ready."));
       return;
     }
 
@@ -595,7 +595,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         if (!manager.isKnown(server)) { src.sendMessage(mm2(config.messages.unknownServer, server, nameOf(src))); return; }
         if (!manager.isRunning(server)) { src.sendMessage(mm2(config.messages.alreadyStopped, server, nameOf(src))); return; }
         String stopKick = firstNonBlank(config.messages.stopKick,
-            "<red><white><server></white> is stopping. Please rejoin later.</red>");
+            "<server> is stopping. Please rejoin later.");
         Component kickMsg = mm2(stopKick, server, nameOf(src));
         disconnectPlayersOn(server, kickMsg);
         manager.stop(server);
@@ -618,7 +618,7 @@ public final class ServerManagerCmd implements SimpleCommand {
           }
         }
         if (!any) {
-          src.sendMessage(mm0("<gray>No commands available for your permissions.</gray>"));
+          src.sendMessage(mm0("No commands available for your permissions."));
         }
       }
       case "hold" -> {
@@ -711,7 +711,7 @@ public final class ServerManagerCmd implements SimpleCommand {
         }
         if (updateServer.equalsIgnoreCase(waitingServer)) {
           src.sendMessage(mmUpdate(firstNonBlank(config.messages.updatePluginsSameServer,
-                  "<red><white><server></white> and <white><waiting></white> must be different servers.</red>"),
+                  "<dark_red><white><server></white> and <white><waiting></white> must be different servers.</dark_red>"),
               updateServer, waitingServer, nameOf(src), ""));
           return;
         }
@@ -724,8 +724,8 @@ public final class ServerManagerCmd implements SimpleCommand {
         Config after = this.cfg != null ? this.cfg : previous;
         Config.Messages messages = after != null ? after.messages : (previous != null ? previous.messages : null);
         String msg = ok
-            ? (messages != null && messages.reloadSuccess != null ? messages.reloadSuccess : "<green>ServerManager reloaded.</green>")
-            : (messages != null && messages.reloadFailed != null ? messages.reloadFailed : "<red>Reload failed.</red>");
+            ? (messages != null && messages.reloadSuccess != null ? messages.reloadSuccess : "ServerManager reloaded.")
+            : (messages != null && messages.reloadFailed != null ? messages.reloadFailed : "<dark_red>Reload failed.</dark_red>");
         src.sendMessage(mm0(msg));
       }
       case "whitelist" -> {
@@ -1130,8 +1130,8 @@ public final class ServerManagerCmd implements SimpleCommand {
         Config config = this.cfg;
         String template = (config != null && config.messages != null)
             ? firstNonBlank(config.messages.updatePluginsBusy,
-            "<yellow>Another plugin update workflow is already running.</yellow>")
-            : "<yellow>Another plugin update workflow is already running.</yellow>";
+            "<dark_red>Another plugin update workflow is already running.</dark_red>")
+            : "<dark_red>Another plugin update workflow is already running.</dark_red>";
         src.sendMessage(mmUpdate(template, updateServer, waitingServer, op.initiatedBy, ""));
         return;
       }
@@ -1141,8 +1141,8 @@ public final class ServerManagerCmd implements SimpleCommand {
     Config config = this.cfg;
     String preparing = (config != null && config.messages != null)
         ? firstNonBlank(config.messages.updatePluginsPreparing,
-        "<yellow>Starting <white><waiting></white> before restarting <white><server></white>...</yellow>")
-        : "<yellow>Starting <white><waiting></white> before restarting <white><server></white>...</yellow>";
+        "Starting <waiting> before restarting <server>...")
+        : "Starting <waiting> before restarting <server>...";
     src.sendMessage(mmUpdate(preparing, updateServer, waitingServer, op.initiatedBy, ""));
     ensureServerReady(op, waitingServer, this::onWaitingServerReady);
   }
@@ -1152,12 +1152,12 @@ public final class ServerManagerCmd implements SimpleCommand {
     Config config = this.cfg;
     String moving = (config != null && config.messages != null)
         ? firstNonBlank(config.messages.updatePluginsMoving,
-        "<yellow><white><waiting></white> is ready. Moving all players before restarting <white><server></white>...</yellow>")
-        : "<yellow><white><waiting></white> is ready. Moving all players before restarting <white><server></white>...</yellow>";
+        "<waiting> is ready. Moving all players before restarting <server>...")
+        : "<waiting> is ready. Moving all players before restarting <server>...";
     op.source.sendMessage(mmUpdate(moving, op.updateServer, op.waitingServer, op.initiatedBy, ""));
     moveAllPlayersToServer(op, op.waitingServer, config != null && config.messages != null
         ? config.messages.updatePluginsPlayerWaiting
-        : "<yellow>Plugin updates are in progress. Sending you to <white><waiting></white>...</yellow>");
+        : "Plugin updates are in progress. Sending you to <waiting>...");
     waitForServerToDrain(op, op.updateServer, this::restartUpdateServer);
   }
 
@@ -1166,8 +1166,8 @@ public final class ServerManagerCmd implements SimpleCommand {
     Config config = this.cfg;
     String restarting = (config != null && config.messages != null)
         ? firstNonBlank(config.messages.updatePluginsRestarting,
-        "<yellow>Restarting <white><server></white> now...</yellow>")
-        : "<yellow>Restarting <white><server></white> now...</yellow>";
+        "Restarting <server> now...")
+        : "Restarting <server> now...";
     op.source.sendMessage(mmUpdate(restarting, op.updateServer, op.waitingServer, op.initiatedBy, ""));
 
     proxy.getScheduler().buildTask(plugin, () -> {
@@ -1200,16 +1200,16 @@ public final class ServerManagerCmd implements SimpleCommand {
     Config config = this.cfg;
     String returning = (config != null && config.messages != null)
         ? firstNonBlank(config.messages.updatePluginsReturning,
-        "<green><white><server></white> is back online. Sending players there now...</green>")
-        : "<green><white><server></white> is back online. Sending players there now...</green>";
+        "<server> is back online. Sending players there now...")
+        : "<server> is back online. Sending players there now...";
     op.source.sendMessage(mmUpdate(returning, op.updateServer, op.waitingServer, op.initiatedBy, ""));
     moveAllPlayersToServer(op, op.updateServer, config != null && config.messages != null
         ? config.messages.updatePluginsPlayerReturning
-        : "<green>Plugin updates finished. Sending you to <white><server></white>...</green>");
+        : "Plugin updates finished. Sending you to <server>...");
     String complete = (config != null && config.messages != null)
         ? firstNonBlank(config.messages.updatePluginsComplete,
-        "<green>Plugin update flow complete. Players were returned to <white><server></white>.</green>")
-        : "<green>Plugin update flow complete. Players were returned to <white><server></white>.</green>";
+        "Plugin update flow complete. Players were returned to <server>.")
+        : "Plugin update flow complete. Players were returned to <server>.";
     op.source.sendMessage(mmUpdate(complete, op.updateServer, op.waitingServer, op.initiatedBy, ""));
     clearActiveUpdate(op);
   }
@@ -1411,8 +1411,8 @@ public final class ServerManagerCmd implements SimpleCommand {
     if (!isActiveUpdate(op)) return;
     Config config = this.cfg;
     String template = (config != null && config.messages != null)
-        ? firstNonBlank(config.messages.updatePluginsFailed, "<red>Plugin update flow failed: <reason></red>")
-        : "<red>Plugin update flow failed: <reason></red>";
+        ? firstNonBlank(config.messages.updatePluginsFailed, "<dark_red>Plugin update flow failed: <white><reason></white></dark_red>")
+        : "<dark_red>Plugin update flow failed: <white><reason></white></dark_red>";
     op.source.sendMessage(mmUpdate(template, op.updateServer, op.waitingServer, op.initiatedBy, firstNonBlank(reason, "unknown error")));
     clearActiveUpdate(op);
   }

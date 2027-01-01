@@ -25,7 +25,7 @@ public final class StopCmd implements SimpleCommand {
       mgr.stop(name);
       src.sendMessage(Component.text("Stopping " + name + "..."));
     } catch (Exception ex) {
-      src.sendMessage(Component.text("Failed to stop " + name + ": " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to stop §f" + name + "§4: §f" + ex.getMessage()));
     }
   }
 

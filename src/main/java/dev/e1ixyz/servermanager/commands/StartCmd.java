@@ -26,7 +26,7 @@ public final class StartCmd implements SimpleCommand {
     }
     String name = args[0];
     if (!mgr.isKnown(name)) {
-      src.sendMessage(Component.text("Unknown server: " + name));
+      src.sendMessage(Say.of("§4Unknown server: §f" + name));
       return;
     }
     try {
@@ -34,7 +34,7 @@ public final class StartCmd implements SimpleCommand {
       src.sendMessage(Component.text("Starting " + name + "..."));
     } catch (Exception ex) {
       log.error("Error starting {}", name, ex);
-      src.sendMessage(Component.text("Failed to start " + name + ": " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to start §f" + name + "§4: §f" + ex.getMessage()));
     }
   }
 

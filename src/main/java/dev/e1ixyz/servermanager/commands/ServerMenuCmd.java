@@ -53,7 +53,7 @@ public final class ServerMenuCmd implements SimpleCommand {
     String[] args = inv.arguments();
     Config config = this.cfg;
     if (config == null || config.serverMenu == null) {
-      src.sendMessage(Component.text("Server menu is not ready."));
+      src.sendMessage(Say.of("§4Server menu is not ready."));
       return;
     }
     Config.ServerMenu menu = config.serverMenu;
@@ -79,7 +79,7 @@ public final class ServerMenuCmd implements SimpleCommand {
       if (rs == null) continue;
       boolean managed = config.servers != null && config.servers.containsKey(name);
       if (plugin.isComingSoonFor(src, name)) {
-        src.sendMessage(MINI.deserialize("  <gray>▸ <server></gray> <yellow>coming soon</yellow>", Placeholder.unparsed("server", name)));
+        src.sendMessage(MINI.deserialize("- <server>, coming soon", Placeholder.unparsed("server", name)));
         continue;
       }
       // ponytail: non-managed Velocity servers can't be liveness-checked here, so treat as online.
@@ -186,7 +186,7 @@ public final class ServerMenuCmd implements SimpleCommand {
 
   private void connect(CommandSource src, String token, Config config) {
     if (!(src instanceof Player p)) {
-      src.sendMessage(Component.text("Only players can connect to a server."));
+      src.sendMessage(Say.of("§4Only players can connect to a server."));
       return;
     }
     String resolved = resolveServer(token);
@@ -202,19 +202,19 @@ public final class ServerMenuCmd implements SimpleCommand {
     }
     RegisteredServer target = proxy.getServer(resolved).orElse(null);
     if (target == null) {
-      src.sendMessage(Component.text("Velocity does not know server " + resolved + "."));
+      src.sendMessage(Say.of("§4Velocity does not know server §f" + resolved + "§4."));
       return;
     }
     String current = p.getCurrentServer().map(c -> c.getServerInfo().getName()).orElse(null);
     if (resolved.equalsIgnoreCase(current)) {
-      src.sendMessage(Component.text("You are already connected to " + resolved + "."));
+      src.sendMessage(Say.of("§4You are already connected to §f" + resolved + "§4."));
       return;
     }
     // connect() fires ServerPreConnectEvent, so PlayerEvents' start-on-join / whitelist / queue logic runs.
     p.createConnectionRequest(target).connect().whenComplete((result, error) -> {
       if (error != null) {
         log.warn("Failed /server connection for {} -> {}", p.getUsername(), resolved, error);
-        p.sendMessage(Component.text("Failed to connect to " + resolved + "."));
+        p.sendMessage(Say.of("§4Failed to connect to §f" + resolved + "§4."));
         return;
       }
       if (result == null || result.isSuccessful()) return;

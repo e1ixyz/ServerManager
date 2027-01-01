@@ -51,17 +51,17 @@ public final class Config {
    */
   public static final class ServerMenu {
     public boolean enabled = true;
-    public String header  = "<gradient:#00d2ff:#3a7bd5><bold>Network Servers</bold></gradient>";
-    public String footer  = "<gray><italic>Hover a server to see who's on. Click to join.</italic></gray>";
-    public String entry   = "  <gray>▸</gray> <aqua><server></aqua> <dark_gray>(<count> online)</dark_gray> <version> <state>";
+    public String header  = "Servers:";
+    public String footer  = "Click a server to join it.";
+    public String entry   = "- <server>, <state>, <count> online, <version>";
     /** Rendered in the entry's <version> slot from the backend's last ping; blank when offline/unknown. */
-    public String version = "<dark_gray>[<version>]</dark_gray>";
-    public String stateOnline  = "<green>●</green>";
-    public String stateOffline = "<red>●</red>";
-    public String tooltipHeader = "<aqua><bold><server></bold></aqua> <gray>— <count> online</gray>";
-    public String tooltipPlayer = "<white>• <player></white>";
-    public String tooltipEmpty  = "<dark_gray><italic>(empty)</italic></dark_gray>";
-    public String tooltipMore   = "<dark_gray><italic>…and <count> more</italic></dark_gray>";
+    public String version = "<version>";
+    public String stateOnline  = "on";
+    public String stateOffline = "asleep";
+    public String tooltipHeader = "<server>: <count> online";
+    public String tooltipPlayer = "- <player>";
+    public String tooltipEmpty  = "Nobody's on.";
+    public String tooltipMore   = "and <count> more";
     public int tooltipMaxPlayers = 15;
     public boolean showOffline = true;
     /** Open as a ChatMenu screen instead of chat. Needs ChatMenu 2.5+ on every backend. */
@@ -72,55 +72,55 @@ public final class Config {
   }
 
   public static final class Messages {
-    public String startingQueued = "<yellow>Starting <white><server></white>… You’ll be sent automatically.</yellow>";
-    public String startFailed    = "<red>Failed to start <white><server></white>. Try again.</red>";
-    public String readySending   = "<green><white><server></white> is ready. Sending you now…</green>";
-    public String timeout        = "<red><white><server></white> didn’t come up in time.</red>";
-    public String unknownServer  = "<red>Unknown server <white><server></white>.</red>";
-    public String noPermission   = "<red>You don’t have permission.</red>";
-    public String usage          = "<gray>Usage:</gray> <white>/sm <green>start</green>|<green>stop</green>|<green>status</green>|<green>hold</green>|<green>updateplugins</green>|<green>preference</green> ...</white>";
-    public String helpHeader     = "<gray>ServerManager commands:</gray>";
-    public String holdUsage      = "<gray>Usage:</gray> <white>/sm hold <green><server></green> <green><duration|forever|clear></green></white>";
-    public String updatePluginsUsage = "<gray>Usage:</gray> <white>/sm updateplugins <green><server></green> <green><waiting></green></white>";
-    public String updatePluginsBusy = "<yellow>Another plugin update workflow is already running.</yellow>";
-    public String updatePluginsPreparing = "<yellow>Starting <white><waiting></white> before restarting <white><server></white>...</yellow>";
-    public String updatePluginsMoving = "<yellow><white><waiting></white> is ready. Moving all players before restarting <white><server></white>...</yellow>";
-    public String updatePluginsRestarting = "<yellow>Restarting <white><server></white> now...</yellow>";
-    public String updatePluginsReturning = "<green><white><server></white> is back online. Sending players there now...</green>";
-    public String updatePluginsComplete = "<green>Plugin update flow complete. Players were returned to <white><server></white>.</green>";
-    public String updatePluginsFailed = "<red>Plugin update flow failed: <reason></red>";
-    public String updatePluginsSameServer = "<red><white><server></white> and <white><waiting></white> must be different servers.</red>";
-    public String updatePluginsPlayerWaiting = "<yellow>Plugin updates are in progress. Sending you to <white><waiting></white>...</yellow>";
-    public String updatePluginsPlayerReturning = "<green>Plugin updates finished. Sending you to <white><server></white>...</green>";
-    public String holdSet        = "<green><white><server></white> will stay online for the next <duration>.</green>";
-    public String holdStatus     = "<gray><white><server></white> hold remaining: <duration>.</gray>";
-    public String holdCleared    = "<yellow>Hold cleared for <white><server></white>.</yellow>";
-    public String holdNotActive  = "<gray><white><server></white> is not currently held.</gray>";
-    public String holdInvalidDuration = "<red>Unknown duration '<duration>'.</red>";
-    public String holdStatusSuffix = "<gray>(hold: <duration>)</gray>";
-    public String holdRestartWarning1m = "<yellow><white><server></white> will restart in 1 minute.</yellow>";
-    public String holdRestartWarning5s = "<red><white><server></white> will restart in 5 seconds.</red>";
-    public String holdRestartNow = "<red><white><server></white> is restarting now...</red>";
-    public String reloadSuccess  = "<green>ServerManager reloaded successfully.</green>";
-    public String reloadFailed   = "<red>Reload failed. Check console for details.</red>";
-    public String notWhitelistedBackend = "<red>You are not whitelisted on <white><server></white>.</red>";
-    public String comingSoon = "<yellow><white><server></white> is coming soon.</yellow>";
-    public String started        = "<green>Started <white><server></white>.</green>";
-    public String alreadyRunning = "<yellow><white><server></white> is already running.</yellow>";
-    public String stopped        = "<yellow>Stopped <white><server></white>.</yellow>";
-    public String stopKick       = "<red><white><server></white> is stopping. Please rejoin later.</red>";
-    public String alreadyStopped = "<gray><white><server></white> is not running.</gray>";
-    public String craftyManaged  = "<red>Lifecycle is managed by Crafty Controller — use the Crafty panel to start/stop/restart <white><server></white>.</red>";
-    public String craftyOfflineKick   = "<red><white><server></white> is offline right now.</red><newline><gray>Ask an admin to bring it online, then rejoin.</gray>";
-    public String craftyOfflineQueued = "<yellow><white><server></white> is offline.</yellow><gray> You'll be sent automatically if it comes online.</gray>";
-    public String statusHeader   = "<gray>Managed servers:</gray>";
-    public String statusLine     = "<white><server></white>: <state>";
+    public String startingQueued = "Starting <server>... You'll be sent automatically.";
+    public String startFailed    = "<dark_red>Failed to start <white><server></white>. Try again.</dark_red>";
+    public String readySending   = "<server> is ready. Sending you now...";
+    public String timeout        = "<dark_red><white><server></white> didn't come up in time.</dark_red>";
+    public String unknownServer  = "<dark_red>Unknown server <white><server></white>.</dark_red>";
+    public String noPermission   = "<dark_red>You don't have permission to do that.</dark_red>";
+    public String usage          = "Usage: /sm start|stop|status|hold|updateplugins|preference ...";
+    public String helpHeader     = "ServerManager commands:";
+    public String holdUsage      = "Usage: /sm hold <server> <duration|forever|clear>";
+    public String updatePluginsUsage = "Usage: /sm updateplugins <server> <waiting>";
+    public String updatePluginsBusy = "<dark_red>Another plugin update workflow is already running.</dark_red>";
+    public String updatePluginsPreparing = "Starting <waiting> before restarting <server>...";
+    public String updatePluginsMoving = "<waiting> is ready. Moving all players before restarting <server>...";
+    public String updatePluginsRestarting = "Restarting <server> now...";
+    public String updatePluginsReturning = "<server> is back online. Sending players there now...";
+    public String updatePluginsComplete = "Plugin update flow complete. Players were returned to <server>.";
+    public String updatePluginsFailed = "<dark_red>Plugin update flow failed: <white><reason></white></dark_red>";
+    public String updatePluginsSameServer = "<dark_red><white><server></white> and <white><waiting></white> must be different servers.</dark_red>";
+    public String updatePluginsPlayerWaiting = "Plugin updates are in progress. Sending you to <waiting>...";
+    public String updatePluginsPlayerReturning = "Plugin updates finished. Sending you to <server>...";
+    public String holdSet        = "<server> will stay online for the next <duration>.";
+    public String holdStatus     = "<server> hold remaining: <duration>.";
+    public String holdCleared    = "Hold cleared for <server>.";
+    public String holdNotActive  = "<dark_red><white><server></white> is not currently held.</dark_red>";
+    public String holdInvalidDuration = "<dark_red>Unknown duration '<white><duration></white>'.</dark_red>";
+    public String holdStatusSuffix = "(hold: <duration>)";
+    public String holdRestartWarning1m = "<server> will restart in 1 minute.";
+    public String holdRestartWarning5s = "<server> will restart in 5 seconds.";
+    public String holdRestartNow = "<server> is restarting now...";
+    public String reloadSuccess  = "ServerManager reloaded successfully.";
+    public String reloadFailed   = "<dark_red>Reload failed. Check console for details.</dark_red>";
+    public String notWhitelistedBackend = "<dark_red>You are not whitelisted on <white><server></white>.</dark_red>";
+    public String comingSoon = "<server> is coming soon.";
+    public String started        = "Started <server>.";
+    public String alreadyRunning = "<dark_red><white><server></white> is already running.</dark_red>";
+    public String stopped        = "Stopped <server>.";
+    public String stopKick       = "<server> is stopping. Please rejoin later.";
+    public String alreadyStopped = "<dark_red><white><server></white> is not running.</dark_red>";
+    public String craftyManaged  = "<dark_red>Lifecycle is managed by Crafty Controller, use the Crafty panel to start/stop/restart <white><server></white>.</dark_red>";
+    public String craftyOfflineKick   = "<dark_red><white><server></white> is offline right now.<newline>Ask an admin to bring it online, then rejoin.</dark_red>";
+    public String craftyOfflineQueued = "<server> is offline. You'll be sent automatically if it comes online.";
+    public String statusHeader   = "Managed servers:";
+    public String statusLine     = "<server>: <state>";
     public String stateOnline    = "<green>online</green>";
     public String stateOffline   = "<red>offline</red>";
-    public String bannedMessage  = "<red>You are banned.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>";
-    public String mutedMessage   = "<red>You are muted.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>";
-    public String kickedMessage  = "<red>You were kicked.</red><newline><gray>Reason: <reason></gray>";
-    public String warnMessage    = "<yellow>You have been warned: <reason></yellow>";
+    public String bannedMessage  = "You are banned.<newline>Reason: <reason><newline>Expires: <expiry>";
+    public String mutedMessage   = "You are muted.<newline>Reason: <reason><newline>Expires: <expiry>";
+    public String kickedMessage  = "You were kicked.<newline>Reason: <reason>";
+    public String warnMessage    = "You have been warned: <reason>";
     public List<String> stealthBanKickMessages = new ArrayList<>(defaultStealthBanKickMessages());
 
     public static List<String> defaultStealthBanKickMessages() {
@@ -255,66 +255,66 @@ public final class Config {
           # Reskins /server (replaces Velocity's built-in). All values are MiniMessage.
           # enabled toggle needs a proxy restart; everything else is live on /sm reload.
           enabled: true
-          header:  "<gradient:#00d2ff:#3a7bd5><bold>Network Servers</bold></gradient>"
-          footer:  "<gray><italic>Hover a server to see who's on. Click to join.</italic></gray>"
-          entry:   "  <gray>▸</gray> <aqua><server></aqua> <dark_gray>(<count> online)</dark_gray> <version> <state>"
+          header:  "Servers:"
+          footer:  "Click a server to join it."
+          entry:   "- <server>, <state>, <count> online, <version>"
           # <version> is filled from the backend's last ping (blank when offline/unknown).
-          version: "<dark_gray>[<version>]</dark_gray>"
-          stateOnline:  "<green>●</green>"
-          stateOffline: "<red>●</red>"
-          tooltipHeader: "<aqua><bold><server></bold></aqua> <gray>— <count> online</gray>"
-          tooltipPlayer: "<white>• <player></white>"
-          tooltipEmpty:  "<dark_gray><italic>(empty)</italic></dark_gray>"
-          tooltipMore:   "<dark_gray><italic>…and <count> more</italic></dark_gray>"
+          version: "<version>"
+          stateOnline:  "on"
+          stateOffline: "asleep"
+          tooltipHeader: "<server>: <count> online"
+          tooltipPlayer: "- <player>"
+          tooltipEmpty:  "Nobody's on."
+          tooltipMore:   "and <count> more"
           tooltipMaxPlayers: 15
           showOffline: true
         messages:
-          startingQueued: "<yellow>Starting <white><server></white>… You'll be sent automatically.</yellow>"
-          startFailed:    "<red>Failed to start <white><server></white>. Try again.</red>"
-          readySending:   "<green><white><server></white> is ready. Sending you now…</green>"
-          timeout:        "<red><white><server></white> didn't come up in time.</red>"
-          unknownServer:  "<red>Unknown server <white><server></white>.</red>"
-          noPermission:   "<red>You don't have permission.</red>"
-          usage:          "<gray>Usage:</gray> <white>/sm <green>start</green>|<green>stop</green>|<green>status</green>|<green>hold</green>|<green>updateplugins</green>|<green>preference</green> ...</white>"
-          helpHeader:     "<gray>ServerManager commands:</gray>"
-          holdUsage:      "<gray>Usage:</gray> <white>/sm hold <green><server></green> <green><duration|forever|clear></green></white>"
-          updatePluginsUsage: "<gray>Usage:</gray> <white>/sm updateplugins <green><server></green> <green><waiting></green></white>"
-          updatePluginsBusy: "<yellow>Another plugin update workflow is already running.</yellow>"
-          updatePluginsPreparing: "<yellow>Starting <white><waiting></white> before restarting <white><server></white>...</yellow>"
-          updatePluginsMoving: "<yellow><white><waiting></white> is ready. Moving all players before restarting <white><server></white>...</yellow>"
-          updatePluginsRestarting: "<yellow>Restarting <white><server></white> now...</yellow>"
-          updatePluginsReturning: "<green><white><server></white> is back online. Sending players there now...</green>"
-          updatePluginsComplete: "<green>Plugin update flow complete. Players were returned to <white><server></white>.</green>"
-          updatePluginsFailed: "<red>Plugin update flow failed: <reason></red>"
-          updatePluginsSameServer: "<red><white><server></white> and <white><waiting></white> must be different servers.</red>"
-          updatePluginsPlayerWaiting: "<yellow>Plugin updates are in progress. Sending you to <white><waiting></white>...</yellow>"
-          updatePluginsPlayerReturning: "<green>Plugin updates finished. Sending you to <white><server></white>...</green>"
-          holdSet:        "<green><white><server></white> will stay online for the next <duration>.</green>"
-          holdStatus:     "<gray><white><server></white> hold remaining: <duration>.</gray>"
-          holdCleared:    "<yellow>Hold cleared for <white><server></white>.</yellow>"
-          holdNotActive:  "<gray><white><server></white> is not currently held.</gray>"
-          holdInvalidDuration: "<red>Unknown duration '<duration>'.</red>"
-          holdStatusSuffix: "<gray>(hold: <duration>)</gray>"
-          holdRestartWarning1m: "<yellow><white><server></white> will restart in 1 minute.</yellow>"
-          holdRestartWarning5s: "<red><white><server></white> will restart in 5 seconds.</red>"
-          holdRestartNow: "<red><white><server></white> is restarting now...</red>"
-          reloadSuccess:  "<green>ServerManager reloaded successfully.</green>"
-          reloadFailed:   "<red>Reload failed. Check console for details.</red>"
-          notWhitelistedBackend: "<red>You are not whitelisted on <white><server></white>.</red>"
-          comingSoon: "<yellow><white><server></white> is coming soon.</yellow>"
-          started:        "<green>Started <white><server></white>.</green>"
-          alreadyRunning: "<yellow><white><server></white> is already running.</yellow>"
-          stopped:        "<yellow>Stopped <white><server></white>.</yellow>"
-          stopKick:       "<red><white><server></white> is stopping. Please rejoin later.</red>"
-          alreadyStopped: "<gray><white><server></white> is not running.</gray>"
-          statusHeader:   "<gray>Managed servers:</gray>"
-          statusLine:     "<white><server></white>: <state>"
-          stateOnline:    "<green>online</green>"
-          stateOffline:   "<red>offline</red>"
-          bannedMessage:  "<red>You are banned.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>"
-          mutedMessage:   "<red>You are muted.</red><newline><gray>Reason: <reason></gray><newline><gray>Expires: <expiry></gray>"
-          kickedMessage:  "<red>You were kicked.</red><newline><gray>Reason: <reason></gray>"
-          warnMessage:    "<yellow>You have been warned: <reason></yellow>"
+          startingQueued: "Starting <server>... You'll be sent automatically."
+          startFailed:    "<dark_red>Failed to start <white><server></white>. Try again.</dark_red>"
+          readySending:   "<server> is ready. Sending you now..."
+          timeout:        "<dark_red><white><server></white> didn't come up in time.</dark_red>"
+          unknownServer:  "<dark_red>Unknown server <white><server></white>.</dark_red>"
+          noPermission:   "<dark_red>You don't have permission to do that.</dark_red>"
+          usage:          "Usage: /sm start|stop|status|hold|updateplugins|preference ..."
+          helpHeader:     "ServerManager commands:"
+          holdUsage:      "Usage: /sm hold <server> <duration|forever|clear>"
+          updatePluginsUsage: "Usage: /sm updateplugins <server> <waiting>"
+          updatePluginsBusy: "<dark_red>Another plugin update workflow is already running.</dark_red>"
+          updatePluginsPreparing: "Starting <waiting> before restarting <server>..."
+          updatePluginsMoving: "<waiting> is ready. Moving all players before restarting <server>..."
+          updatePluginsRestarting: "Restarting <server> now..."
+          updatePluginsReturning: "<server> is back online. Sending players there now..."
+          updatePluginsComplete: "Plugin update flow complete. Players were returned to <server>."
+          updatePluginsFailed: "<dark_red>Plugin update flow failed: <white><reason></white></dark_red>"
+          updatePluginsSameServer: "<dark_red><white><server></white> and <white><waiting></white> must be different servers.</dark_red>"
+          updatePluginsPlayerWaiting: "Plugin updates are in progress. Sending you to <waiting>..."
+          updatePluginsPlayerReturning: "Plugin updates finished. Sending you to <server>..."
+          holdSet:        "<server> will stay online for the next <duration>."
+          holdStatus:     "<server> hold remaining: <duration>."
+          holdCleared:    "Hold cleared for <server>."
+          holdNotActive:  "<dark_red><white><server></white> is not currently held.</dark_red>"
+          holdInvalidDuration: "<dark_red>Unknown duration '<white><duration></white>'.</dark_red>"
+          holdStatusSuffix: "(hold: <duration>)"
+          holdRestartWarning1m: "<server> will restart in 1 minute."
+          holdRestartWarning5s: "<server> will restart in 5 seconds."
+          holdRestartNow: "<server> is restarting now..."
+          reloadSuccess:  "ServerManager reloaded successfully."
+          reloadFailed:   "<dark_red>Reload failed. Check console for details.</dark_red>"
+          notWhitelistedBackend: "<dark_red>You are not whitelisted on <white><server></white>.</dark_red>"
+          comingSoon: "<server> is coming soon."
+          started:        "Started <server>."
+          alreadyRunning: "<dark_red><white><server></white> is already running.</dark_red>"
+          stopped:        "Stopped <server>."
+          stopKick:       "<server> is stopping. Please rejoin later."
+          alreadyStopped: "<dark_red><white><server></white> is not running.</dark_red>"
+          statusHeader:   "Managed servers:"
+          statusLine:     "<server>: <state>"
+          stateOnline:    "online"
+          stateOffline:   "offline"
+          bannedMessage:  "You are banned.<newline>Reason: <reason><newline>Expires: <expiry>"
+          mutedMessage:   "You are muted.<newline>Reason: <reason><newline>Expires: <expiry>"
+          kickedMessage:  "You were kicked.<newline>Reason: <reason>"
+          warnMessage:    "You have been warned: <reason>"
           stealthBanKickMessages:
             - "Internal Exception: java.net.SocketException: Connection reset"
             - "Disconnected"

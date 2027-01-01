@@ -1681,7 +1681,7 @@ public final class PlayerEvents {
   }
 
   private Component buildModerationMessage(String template, String player, ModerationService.Entry entry) {
-    String t = normalizePlaceholders(firstNonBlank(template, "<red>You cannot join.</red>"));
+    String t = normalizePlaceholders(firstNonBlank(template, "<dark_red>You cannot join.</dark_red>"));
     String reason = firstNonBlank(entry.reason(), "No reason specified");
     String expiry = entry.expiresAt() > 0 ? formatDuration(secondsUntil(entry.expiresAt())) : "never";
     return MiniMessage.miniMessage().deserialize(t,

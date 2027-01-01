@@ -79,7 +79,7 @@ public final class ModerationCommands implements SimpleCommand {
     String[] args = inv.arguments();
 
     if (moderation == null || !moderation.enabled()) {
-      src.sendMessage(Component.text("Moderation is disabled in config."));
+      src.sendMessage(Say.of("§4Moderation is disabled in config."));
       return;
     }
 
@@ -94,7 +94,7 @@ public final class ModerationCommands implements SimpleCommand {
       case "kick" -> handleKick(src, args);
       case "banlist" -> { if (!menu(src, args, "bans")) handleList(src, moderation.bans(), "banlist", args); }
       case "mutelist" -> { if (!menu(src, args, "mutes")) handleList(src, moderation.mutes(), "mutelist", args); }
-      default -> src.sendMessage(Component.text("Unknown moderation command."));
+      default -> src.sendMessage(Say.of("§4Unknown moderation command."));
     }
   }
 
@@ -117,7 +117,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleBan(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.ban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -126,12 +126,12 @@ public final class ModerationCommands implements SimpleCommand {
     }
     Target target = resolveTarget(args[0]);
     if (target.uuid == null) {
-      src.sendMessage(Component.text("Player must be online or a valid UUID."));
+      src.sendMessage(Say.of("§4Player must be online or a valid UUID."));
       return;
     }
     ParsedAction parsed = parseDurationAndReason(args, 1, "Banned by " + nameOf(src));
     if (parsed.invalid) {
-      src.sendMessage(Component.text("Invalid duration. Use values like 30m, 2h, 1d, or forever."));
+      src.sendMessage(Say.of("§4Invalid duration. Use values like 30m, 2h, 1d, or forever."));
       return;
     }
     long expiresAt = parsed.durationSeconds <= 0 ? 0 : System.currentTimeMillis() + parsed.durationSeconds * 1000L;
@@ -139,7 +139,7 @@ public final class ModerationCommands implements SimpleCommand {
       moderation.banUuid(target.uuid, target.name(), parsed.reason, nameOf(src), expiresAt);
     } catch (IOException ex) {
       log.error("Failed to ban player", ex);
-      src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update ban list: §f" + ex.getMessage()));
       return;
     }
     moderation.history().add("ban", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
@@ -150,7 +150,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleStealthBan(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.stealthban", "servermanager.moderation.ban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -159,12 +159,12 @@ public final class ModerationCommands implements SimpleCommand {
     }
     Target target = resolveTarget(args[0]);
     if (target.uuid == null) {
-      src.sendMessage(Component.text("Player must be online or a valid UUID."));
+      src.sendMessage(Say.of("§4Player must be online or a valid UUID."));
       return;
     }
     ParsedAction parsed = parseDurationAndReason(args, 1, "Banned by " + nameOf(src));
     if (parsed.invalid) {
-      src.sendMessage(Component.text("Invalid duration. Use values like 30m, 2h, 1d, or forever."));
+      src.sendMessage(Say.of("§4Invalid duration. Use values like 30m, 2h, 1d, or forever."));
       return;
     }
     long expiresAt = parsed.durationSeconds <= 0 ? 0 : System.currentTimeMillis() + parsed.durationSeconds * 1000L;
@@ -172,7 +172,7 @@ public final class ModerationCommands implements SimpleCommand {
       moderation.banUuid(target.uuid, target.name(), parsed.reason, nameOf(src), expiresAt, ModerationService.Type.STEALTH_BAN);
     } catch (IOException ex) {
       log.error("Failed to stealth-ban player", ex);
-      src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update ban list: §f" + ex.getMessage()));
       return;
     }
     moderation.history().add("stealthban", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
@@ -182,7 +182,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleIpBan(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.ipban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -193,12 +193,12 @@ public final class ModerationCommands implements SimpleCommand {
     String ip = target.ip;
     if (ip == null && looksLikeIp(args[0])) ip = args[0];
     if (ip == null) {
-      src.sendMessage(Component.text("Provide an IP or an online player."));
+      src.sendMessage(Say.of("§4Provide an IP or an online player."));
       return;
     }
     ParsedAction parsed = parseDurationAndReason(args, 1, "IP banned by " + nameOf(src));
     if (parsed.invalid) {
-      src.sendMessage(Component.text("Invalid duration. Use values like 30m, 2h, 1d, or forever."));
+      src.sendMessage(Say.of("§4Invalid duration. Use values like 30m, 2h, 1d, or forever."));
       return;
     }
     long expiresAt = parsed.durationSeconds <= 0 ? 0 : System.currentTimeMillis() + parsed.durationSeconds * 1000L;
@@ -206,7 +206,7 @@ public final class ModerationCommands implements SimpleCommand {
       moderation.banIp(ip, parsed.reason, nameOf(src), expiresAt);
     } catch (IOException ex) {
       log.error("Failed to ip-ban", ex);
-      src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update ban list: §f" + ex.getMessage()));
       return;
     }
     moderation.history().add("ipban", target.uuid, target.uuid != null ? target.display() : ip, parsed.reason, nameOf(src), expiresAt);
@@ -219,7 +219,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleUnban(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.unban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -242,7 +242,7 @@ public final class ModerationCommands implements SimpleCommand {
     }
 
     if (uuid == null && ip == null) {
-      src.sendMessage(Component.text("No matching ban found for that player/IP."));
+      src.sendMessage(Say.of("§4No matching ban found for that player/IP."));
       return;
     }
     boolean changed;
@@ -250,11 +250,11 @@ public final class ModerationCommands implements SimpleCommand {
       changed = moderation.unban(uuid, ip);
     } catch (IOException ex) {
       log.error("Failed to unban", ex);
-      src.sendMessage(Component.text("Failed to update ban list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update ban list: §f" + ex.getMessage()));
       return;
     }
     if (!changed) {
-      src.sendMessage(Component.text("No matching ban found for that player/IP."));
+      src.sendMessage(Say.of("§4No matching ban found for that player/IP."));
       return;
     }
     moderation.history().add("unban", uuid, target.name() != null ? target.name() : ip, null, nameOf(src), 0);
@@ -263,7 +263,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleMute(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.mute")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -272,12 +272,12 @@ public final class ModerationCommands implements SimpleCommand {
     }
     Target target = resolveTarget(args[0]);
     if (target.uuid == null) {
-      src.sendMessage(Component.text("Player must be online or a valid UUID."));
+      src.sendMessage(Say.of("§4Player must be online or a valid UUID."));
       return;
     }
     ParsedAction parsed = parseDurationAndReason(args, 1, "Muted by " + nameOf(src));
     if (parsed.invalid) {
-      src.sendMessage(Component.text("Invalid duration. Use values like 30m, 2h, 1d, or forever."));
+      src.sendMessage(Say.of("§4Invalid duration. Use values like 30m, 2h, 1d, or forever."));
       return;
     }
     long expiresAt = parsed.durationSeconds <= 0 ? 0 : System.currentTimeMillis() + parsed.durationSeconds * 1000L;
@@ -285,7 +285,7 @@ public final class ModerationCommands implements SimpleCommand {
       moderation.mute(target.uuid, target.name(), parsed.reason, nameOf(src), expiresAt);
     } catch (IOException ex) {
       log.error("Failed to mute", ex);
-      src.sendMessage(Component.text("Failed to update mute list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update mute list: §f" + ex.getMessage()));
       return;
     }
     moderation.history().add("mute", target.uuid, target.display(), parsed.reason, nameOf(src), expiresAt);
@@ -296,7 +296,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleUnmute(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.unmute")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -309,7 +309,7 @@ public final class ModerationCommands implements SimpleCommand {
       target = new Target(muteByName.uuid(), muteByName.name(), muteByName.ip());
     }
     if (target.uuid == null) {
-      src.sendMessage(Component.text("No active mute found for that player."));
+      src.sendMessage(Say.of("§4No active mute found for that player."));
       return;
     }
     boolean changed;
@@ -317,11 +317,11 @@ public final class ModerationCommands implements SimpleCommand {
       changed = moderation.unmute(target.uuid);
     } catch (IOException ex) {
       log.error("Failed to unmute", ex);
-      src.sendMessage(Component.text("Failed to update mute list: " + ex.getMessage()));
+      src.sendMessage(Say.of("§4Failed to update mute list: §f" + ex.getMessage()));
       return;
     }
     if (!changed) {
-      src.sendMessage(Component.text("No active mute found for that player."));
+      src.sendMessage(Say.of("§4No active mute found for that player."));
       return;
     }
     moderation.history().add("unmute", target.uuid, target.display(), null, nameOf(src), 0);
@@ -330,7 +330,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleWarn(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.warn")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -339,7 +339,7 @@ public final class ModerationCommands implements SimpleCommand {
     }
     Target target = resolveTarget(args[0]);
     if (target.uuid == null) {
-      src.sendMessage(Component.text("Player must be online or a valid UUID."));
+      src.sendMessage(Say.of("§4Player must be online or a valid UUID."));
       return;
     }
     String reason = args.length >= 2 ? joinArgs(args, 1) : "Warned by " + nameOf(src);
@@ -351,7 +351,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleKick(CommandSource src, String[] args) {
     if (!has(src, "servermanager.moderation.kick", "servermanager.moderation.ban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (args.length < 1) {
@@ -360,7 +360,7 @@ public final class ModerationCommands implements SimpleCommand {
     }
     Player target = proxy.getPlayer(args[0]).orElse(null);
     if (target == null) {
-      src.sendMessage(Component.text("Player must be online."));
+      src.sendMessage(Say.of("§4Player must be online."));
       return;
     }
     String reason = args.length >= 2 ? joinArgs(args, 1) : "Kicked by " + nameOf(src);
@@ -372,7 +372,7 @@ public final class ModerationCommands implements SimpleCommand {
 
   private void handleList(CommandSource src, List<ModerationService.Entry> entries, String alias, String[] args) {
     if (!has(src, "servermanager.moderation.view", "servermanager.moderation.ban")) {
-      src.sendMessage(Component.text("You don't have permission."));
+      src.sendMessage(Say.of("§4You don't have permission to do that."));
       return;
     }
     if (entries.isEmpty()) {
@@ -384,7 +384,7 @@ public final class ModerationCommands implements SimpleCommand {
     if (args.length >= 2 && "detail".equalsIgnoreCase(args[0])) {
       int idx = parseIntSafe(args[1]) - 1;
       if (idx < 0 || idx >= entries.size()) {
-        src.sendMessage(Component.text("No entry at that position."));
+        src.sendMessage(Say.of("§4No entry at that position."));
         return;
       }
       sendDetail(src, entries.get(idx), alias, idx + 1);
