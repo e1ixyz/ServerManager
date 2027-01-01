@@ -2,6 +2,7 @@ package dev.e1ixyz.servermanager.commands;
 
 import dev.e1ixyz.servermanager.Config;
 import dev.e1ixyz.servermanager.ServerManagerPlugin;
+import dev.e1ixyz.servermanager.Vanished;
 import com.velocitypowered.api.command.CommandSource;
 import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
@@ -85,7 +86,8 @@ public final class ServerMenuCmd implements SimpleCommand {
       boolean up = !managed || plugin.isServerUp(name);
       if (!up && !menu.showOffline) continue;
 
-      int count = rs.getPlayersConnected().size();
+      List<Player> players = Vanished.seenBy(proxy, src, rs.getPlayersConnected());
+      int count = players.size();
       String state = up ? nz(menu.stateOnline) : nz(menu.stateOffline);
       Component version = versionComponent(name, up, menu);
       Component line = MINI.deserialize(normalize(menu.entry),
@@ -95,7 +97,7 @@ public final class ServerMenuCmd implements SimpleCommand {
           Placeholder.component("version", version));
       if (isPlayer) {
         line = line
-            .hoverEvent(HoverEvent.showText(tooltip(name, rs, menu)))
+            .hoverEvent(HoverEvent.showText(tooltip(name, players, menu)))
             .clickEvent(ClickEvent.runCommand("/server " + name));
       }
       src.sendMessage(line);
@@ -127,8 +129,9 @@ public final class ServerMenuCmd implements SimpleCommand {
       String about = menu.descriptions.get(name);
       if (about != null && !about.isBlank()) info.add("&b" + name + " &7- " + about);
 
-      List<String> players = rs.getPlayersConnected().stream().map(Player::getUsername)
-          .sorted(String.CASE_INSENSITIVE_ORDER).toList();
+      List<String> players = Vanished.seenBy(proxy, viewer, rs.getPlayersConnected()).stream()
+          .sorted(Comparator.comparing(Player::getUsername, String.CASE_INSENSITIVE_ORDER))
+          .map(p -> p.getUsername() + (Vanished.is(proxy, p) ? " &8vanished" : "")).toList();
       List<String> hover = new ArrayList<>();
       if (!up) hover.add("&7Asleep. Pick it and you'll be sent when it's ready.");
       String version = up ? plugin.serverVersion(name) : null;
@@ -145,8 +148,8 @@ public final class ServerMenuCmd implements SimpleCommand {
   }
 
   /** Build the hover tooltip: a header line plus one line per online player (capped). */
-  private Component tooltip(String name, RegisteredServer rs, Config.ServerMenu menu) {
-    List<Player> players = new ArrayList<>(rs.getPlayersConnected());
+  private Component tooltip(String name, List<Player> seen, Config.ServerMenu menu) {
+    List<Player> players = new ArrayList<>(seen);
     Component tip = MINI.deserialize(normalize(menu.tooltipHeader),
         Placeholder.unparsed("server", name),
         Placeholder.unparsed("count", Integer.toString(players.size())));

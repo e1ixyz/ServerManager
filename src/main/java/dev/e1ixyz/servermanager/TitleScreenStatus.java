@@ -51,7 +51,7 @@ final class TitleScreenStatus {
       for (String name : names) {
         out.writeUTF(name);
         out.writeByte(plugin.isComingSoon(name) ? SOON : plugin.isServerReady(name) ? ONLINE : plugin.isServerUp(name) ? STARTING : ASLEEP);
-        out.writeInt(proxy.getServer(name).map(server -> server.getPlayersConnected().size()).orElse(0));
+        out.writeInt(proxy.getServer(name).map(server -> Vanished.seenBy(proxy, null, server.getPlayersConnected()).size()).orElse(0));
       }
     } catch (IOException ex) {
       return;

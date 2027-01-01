@@ -1,6 +1,7 @@
 package dev.e1ixyz.servermanager.commands;
 
 import dev.e1ixyz.servermanager.Config;
+import dev.e1ixyz.servermanager.Vanished;
 import dev.e1ixyz.servermanager.moderation.ModerationService;
 import dev.e1ixyz.servermanager.whitelist.WhitelistService;
 import com.velocitypowered.api.command.CommandSource;
@@ -104,7 +105,7 @@ public final class ModerationCommands implements SimpleCommand {
     if (moderation == null || !moderation.enabled()) return List.of();
 
     return switch (alias) {
-      case "ban", "stealthban", "ipban", "mute", "unmute", "warn", "kick", "unban" -> suggestPlayers(args);
+      case "ban", "stealthban", "ipban", "mute", "unmute", "warn", "kick", "unban" -> suggestPlayers(inv.source(), args);
       case "banlist", "mutelist" -> List.of();
       default -> List.of();
     };
@@ -523,11 +524,11 @@ public final class ModerationCommands implements SimpleCommand {
     return sb.toString();
   }
 
-  private List<String> suggestPlayers(String[] args) {
+  private List<String> suggestPlayers(CommandSource source, String[] args) {
     if (args.length == 0) return List.of();
     String partial = args[args.length - 1];
     List<String> matches = new ArrayList<>();
-    for (Player p : proxy.getAllPlayers()) {
+    for (Player p : Vanished.seenBy(proxy, source, proxy.getAllPlayers())) {
       if (p.getUsername().toLowerCase(Locale.ROOT).startsWith(partial.toLowerCase(Locale.ROOT))) {
         matches.add(p.getUsername());
       }

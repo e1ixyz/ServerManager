@@ -4,6 +4,7 @@ import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import dev.e1ixyz.servermanager.ServerManagerPlugin;
+import dev.e1ixyz.servermanager.Vanished;
 import dev.e1ixyz.servermanager.moderation.ModerationHistory;
 import dev.e1ixyz.servermanager.moderation.ModerationService;
 import dev.e1ixyz.servermanager.moderation.PlayerRecords;
@@ -92,7 +93,7 @@ public final class StaffMenu implements SimpleCommand {
       case "entry" -> lists ? entry(viewer, arg) : home(viewer, null);
       case "lift" -> lift(viewer, arg, more);
       case "log" -> lists ? log(number(arg)) : home(viewer, null);
-      case "tools" -> tools();
+      case "tools" -> tools(viewer);
       default -> player(viewer, args[0], null);
     }).show(viewer);
   }
@@ -102,7 +103,7 @@ public final class StaffMenu implements SimpleCommand {
   /* ------------------------------ first page ------------------------------ */
 
   private ProxyScreen home(Player viewer, Component notice) {
-    int online = proxy.getPlayerCount(), reports = reports(null);
+    int online = Vanished.seenBy(proxy, viewer, proxy.getAllPlayers()).size(), reports = reports(null);
     ProxyScreen s = new ProxyScreen("staff", "Staff", "staff").picture("punish").notice(notice)
         .under(reports > 0 ? "&e" + reports + (reports == 1 ? " report is" : " reports are") + " waiting" : "&7No reports are waiting");
     s.button("Players").icon("people").value("&7" + online).hover("&7Everyone who's online").opens("staff players");
@@ -118,12 +119,13 @@ public final class StaffMenu implements SimpleCommand {
   }
 
   private ProxyScreen players(Player viewer) {
-    List<Player> all = proxy.getAllPlayers().stream().sorted(Comparator.comparing(Player::getUsername, String.CASE_INSENSITIVE_ORDER)).limit(MOST).toList();
+    List<Player> all = Vanished.seenBy(proxy, viewer, proxy.getAllPlayers()).stream().sorted(Comparator.comparing(Player::getUsername, String.CASE_INSENSITIVE_ORDER)).limit(MOST).toList();
     ProxyScreen s = new ProxyScreen("staff-players", "Online", "staff players").picture("punish").under("&7Pick someone");
     for (Player p : all) {
       String server = server(viewer, p);
       ProxyScreen.Button b = s.button(p.getUsername()).face(p.getUsername(), p).opens("staff player " + p.getUsername());
       if (server != null) b.value("&7" + server);
+      if (Vanished.is(proxy, p)) b.hover("&7Vanished. Players think they're offline");
     }
     return s;
   }
@@ -136,11 +138,11 @@ public final class StaffMenu implements SimpleCommand {
 
   private ProxyScreen found(Player viewer, String part) {
     List<PlayerRecords.Visit> hits = records.search(part);
-    if (hits.isEmpty()) return known(part) != null ? player(viewer, part, null) : find(bad("Nobody with \"" + part + "\" in their name has played here."), part.length() > 16 ? "" : part);
+    if (hits.isEmpty()) return known(viewer, part) != null ? player(viewer, part, null) : find(bad("Nobody with \"" + part + "\" in their name has played here."), part.length() > 16 ? "" : part);
     if (hits.size() == 1) return player(viewer, hits.get(0).name(), null);
     ProxyScreen s = new ProxyScreen("staff-found", "Found " + hits.size(), "staff find " + part).picture("punish").under("&7Names with \"" + part.replace("&", "") + "\"");
     for (PlayerRecords.Visit v : hits.subList(0, Math.min(MOST, hits.size()))) {
-      Player online = proxy.getPlayer(v.uuid()).orElse(null);
+      Player online = proxy.getPlayer(v.uuid()).filter(p -> Vanished.seenBy(proxy, viewer, p)).orElse(null);
       s.button(v.name()).face(v.name(), online).value(online != null ? "&aonline" : "&7" + since(v.seen())).opens("staff player " + v.name());
     }
     return s;
@@ -148,9 +150,9 @@ public final class StaffMenu implements SimpleCommand {
 
   /* ------------------------------ one player ------------------------------ */
 
-  private Known known(String name) {
+  private Known known(Player viewer, String name) {
     if (!NAME.matcher(name).matches()) return null;
-    Player online = proxy.getPlayer(name).orElse(null);
+    Player online = proxy.getPlayer(name).filter(p -> Vanished.seenBy(proxy, viewer, p)).orElse(null);
     if (online != null) return new Known(online.getUniqueId(), online.getUsername(), online);
     PlayerRecords.Visit visit = records.byName(name);
     if (visit != null) return new Known(visit.uuid(), visit.name(), null);
@@ -161,14 +163,14 @@ public final class StaffMenu implements SimpleCommand {
   }
 
   private ProxyScreen player(Player viewer, String typed, Component notice) {
-    Known who = known(typed);
+    Known who = known(viewer, typed);
     if (who == null) return find(bad("Nobody called \"" + typed + "\" has played here."), typed.length() > 16 ? "" : typed);
     String name = who.name();
     Player p = who.online();
     ProxyScreen s = new ProxyScreen("staff-player", name, "staff player " + name).picture("punish").person(name, p).notice(notice);
     List<PlayerRecords.Visit> visits = visits(viewer, who.uuid());
     String here = viewer.getCurrentServer().map(c -> c.getServerInfo().getName()).orElse(""), there = p == null ? null : server(viewer, p);
-    s.under(p != null ? "&aOnline" + (there == null ? "" : " on " + there) : visits.isEmpty() ? "&7Not seen on any server" : "&7Last on " + visits.get(0).server() + ", " + ago(visits.get(0).seen()));
+    s.under(p != null ? "&aOnline" + (there == null ? "" : " on " + there) + (Vanished.is(proxy, p) ? "&7, vanished" : "") : visits.isEmpty() ? "&7Not seen on any server" : "&7Last on " + visits.get(0).server() + ", " + ago(visits.get(0).seen()));
     ModerationService.Entry ban = ban(who, visits), mute = moderation.findMute(who.uuid());
     if (ban != null) s.under(Component.text(ban.uuid() == null ? "Their connection is banned" : "Banned " + left(ban.expiresAt()), NamedTextColor.RED));
     else if (mute != null) s.under(Component.text("Muted " + left(mute.expiresAt()), NamedTextColor.GOLD));
@@ -199,7 +201,7 @@ public final class StaffMenu implements SimpleCommand {
   }
 
   private ProxyScreen about(Player viewer, String typed) {
-    Known who = known(typed);
+    Known who = known(viewer, typed);
     if (who == null) return player(viewer, typed, null);
     ProxyScreen s = new ProxyScreen("staff-about", "About " + who.name(), "staff about " + who.name()).picture("punish");
     List<PlayerRecords.Visit> visits = visits(viewer, who.uuid());
@@ -218,7 +220,7 @@ public final class StaffMenu implements SimpleCommand {
   }
 
   private ProxyScreen record(Player viewer, String typed, int page, Component notice) {
-    Known who = known(typed);
+    Known who = known(viewer, typed);
     if (who == null || !views(viewer)) return player(viewer, typed, null);
     String name = who.name();
     ProxyScreen s = new ProxyScreen("staff-record", name + "'s Record", "staff record " + name).picture("punish").notice(notice);
@@ -319,9 +321,9 @@ public final class StaffMenu implements SimpleCommand {
         .append(Component.text(reason == null || reason.isBlank() ? "" : ": " + reason, NamedTextColor.WHITE));
   }
 
-  private ProxyScreen tools() {
+  private ProxyScreen tools(Player viewer) {
     ProxyScreen s = new ProxyScreen("staff-tools", "My Tools", "staff tools").picture("punish").under("&7For the server you're on");
-    s.button("Vanish").icon("eye").hover("&7Hides you from other players, or shows you again").here("vanish", "essentials.vanish");
+    s.button("Vanish").icon("eye").value(Vanished.is(proxy, viewer) ? "&aon" : "&7off").hover("&7Hides you from other players on every server,").hover("&7until you turn it off").here("vanish", "essentials.vanish");
     s.button("Fly").icon("arrow").hover("&7Turns flying on or off").here("fly", "essentials.fly");
     s.button("Spectator").icon("glow").here("gamemode spectator", "essentials.gamemode");
     s.button("Survival").icon("heart").here("gamemode survival", "essentials.gamemode");
@@ -393,7 +395,7 @@ public final class StaffMenu implements SimpleCommand {
     if (args.length > 1) return List.of();
     String start = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
     List<String> out = new ArrayList<>(List.of("bans", "find", "log", "mutes", "players", "tools"));
-    proxy.getAllPlayers().forEach(p -> out.add(p.getUsername()));
+    Vanished.seenBy(proxy, invocation.source(), proxy.getAllPlayers()).forEach(p -> out.add(p.getUsername()));
     return out.stream().filter(x -> x.toLowerCase(Locale.ROOT).startsWith(start)).toList();
   }
 }
