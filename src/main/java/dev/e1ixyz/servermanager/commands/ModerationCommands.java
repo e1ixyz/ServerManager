@@ -112,7 +112,7 @@ public final class ModerationCommands implements SimpleCommand {
   }
 
   private boolean menu(CommandSource src, String[] args, String page) {
-    return staff != null && args.length == 0 && src instanceof Player player && staff.open(player, page);
+    return staff != null && args.length == 0 && src instanceof Player player && has(src, "servermanager.moderation.view", "servermanager.moderation.ban") && staff.open(player, page);
   }
 
   private void handleBan(CommandSource src, String[] args) {
